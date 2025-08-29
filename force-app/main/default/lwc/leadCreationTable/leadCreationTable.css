@@ -1,0 +1,74 @@
+:host {
+  display: block;
+   overflow: visible;
+}
+
+   
+
+.red-text-button::part(button) {
+  color: red;
+}
+
+.large-rounded-button::part(button) {
+  font-size: 1rem;
+  padding: 0.6rem 1.5rem;
+  border-radius: 2rem;
+  font-weight: 500;
+  background-color: white;
+  color: #333;
+  border: 1px solid #ccc;
+  transition: color 0.2s ease;
+}
+
+.add-row-button::part(button):hover {
+  background-color: #0070d2;
+  color: white;
+  border-color: #0070d2;
+}
+
+.save-button::part(button):hover {
+  background-color: #222831;
+  color: white;
+  border-color: #222831;
+}
+
+.custom-checkbox .slds-checkbox {
+  transform: scale(1.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+}
+
+.scroll-wrapper {
+  max-height: 80vh;
+  overflow-y: auto;
+  overflow-x: visible;
+  position: relative;
+  z-index: 0;
+}
+
+.table-row {
+  overflow: visible;
+  position: relative;
+  z-index: 1;
+}
+
+.custom-table {
+  overflow: visible;
+}
+
+.combobox-wrapper {
+  position: relative;
+  z-index: 1000;
+}
+
+.overflowModal {
+    overflow: visible;
+}
+
+.required::after {
+    content: " *";
+    color: red;
+    font-weight: bold;
+}

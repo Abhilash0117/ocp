@@ -1,0 +1,80 @@
+<template>
+    <lightning-card title="Upsert Crop Data">
+        <div class="slds-p-around_medium">
+            <div class="slds-grid slds-gutters slds-m-bottom_small">
+                <!-- State Input -->
+                <div class="slds-col slds-size_1-of-2" style="position: relative;">
+                    <lightning-input label="State" value={stateInput} onchange={handleStateInput}
+                        placeholder="Type to search state...">
+                    </lightning-input>
+
+                    <template if:true={showStateSuggestions}>
+                        <ul class="slds-box suggestion-list">
+                            <template for:each={filteredStateOptions} for:item="state">
+                                <li key={state} onclick={selectState} data-value={state} class="suggestion-item">
+                                    {state}
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
+                </div>
+
+                <!-- District Input -->
+                <div class="slds-col slds-size_1-of-2" style="position: relative;">
+                    <lightning-input label="District" value={districtInput} onchange={handleDistrictInput}
+                        disabled={isDistrictDisabled} placeholder="Type to search district...">
+                    </lightning-input>
+
+                    <template if:true={showDistrictSuggestions}>
+                        <ul class="slds-box suggestion-list">
+                            <template for:each={filteredDistrictOptions} for:item="district">
+                                <li key={district} onclick={selectDistrict} data-value={district}
+                                    class="suggestion-item">
+                                    {district}
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Search Button -->
+            <lightning-button label="Search & Upsert" onclick={handleSearch}
+                class="slds-m-top_medium slds-m-right_small" variant="brand" disabled={disableSearch}>
+            </lightning-button>
+
+            <!-- View Details Button -->
+            <lightning-button label="View Details" onclick={handleViewDetails} class="slds-m-top_medium"
+                variant="neutral" disabled={disableView}>
+            </lightning-button>
+
+            <!-- Loading Spinner -->
+            <template if:true={loading}>
+                <div class="slds-p-top_medium">Processing...</div>
+            </template>
+        </div>
+    </lightning-card>
+
+    <!-- Modal Popup -->
+    <template if:true={showModal}>
+        <section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="modal-heading-01"
+            class="slds-modal slds-fade-in-open custom-modal-width">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <h2 class="slds-modal__title" id="modal-heading-01">Crop Details</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <div class="datatable-container">
+                        <lightning-datatable key-field="Id" data={cropData} columns={columns} sorted-by={sortBy}
+                            sorted-direction={sortDirection} onsort={handleSort} hide-checkbox-column>
+                        </lightning-datatable>
+                    </div>
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning-button variant="neutral" label="Close" onclick={closeModal}></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>

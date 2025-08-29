@@ -1,0 +1,101 @@
+<template>
+    <div class="slds-m-around_xsmall eco-friendly-container">
+        <!-- ✅ Scrollable wrapper -->
+        <div class="table-scroll-container">
+            <div class="table-wrapper">
+                <table class="slds-table slds-table_bordered slds-table_cell-buffer responsive-table">
+                    <thead>
+                        <tr class="slds-text-title_caps">
+                            <th class="sticky-column serial-number">S.No</th>
+                            <th class="sticky-column fertilizer-name">Fertilizer Name</th>
+                            <th>Consumption (Qty & UOM)</th>
+                            <th>MRP (Qty & UOM)</th>
+                             <th>Dealer Margin (Qty & UOM)</th>
+                             <th>Annual Traded Vol</th>
+                            <th>Annual Traded UOM</th>
+                            <th>Current Stock (Qty & UOM)</th>    
+                            <th>Feedback</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={pagedRows} for:item="row">
+                            <tr key={row.Id} class="data-row">
+                                <td class="sticky-column serial-number">{row.serialNumber}</td>
+                                <td class="sticky-column fertilizer-name">{row.Name}</td>
+                                
+                                <td data-label="Consumption">
+                                    <div class="input-group">
+                                        <lightning-input type="number" value={row.consumptionQuantity} data-id={row.Id}
+                                            data-field="consumptionQuantity" onchange={handleInputChange}
+                                            class="quantity-input"></lightning-input>
+                                        <lightning-select value={row.consumptionUOM} options={consumptionUomOptions}
+                                            data-id={row.Id} data-field="consumptionUOM" onchange={handleComboboxChange}
+                                            class="uom-select"></lightning-select>
+                                    </div>
+                                </td>
+                                
+                                <td data-label="MRP">
+                                    <div class="input-group">
+                                        <lightning-input type="number" value={row.mrpQuantity} data-id={row.Id}
+                                            data-field="mrpQuantity" formatter="integer" onchange={handleInputChange}
+                                            class="quantity-input"></lightning-input>
+
+                                        <lightning-select value={row.mrpUOM} options={mrpUomOptions} data-id={row.Id}
+                                            data-field="mrpUOM" onchange={handleComboboxChange} class="uom-select">
+                                        </lightning-select>
+                                    </div>
+                                </td>
+
+                                 <td data-label="Margin">
+                                    <div class="input-group">
+                                        <lightning-input type="number" value={row.dealerMargin} data-id={row.Id}
+                                            data-field="dealerMargin" formatter="integer" onchange={handleInputChange}
+                                            class="quantity-input"></lightning-input>
+                                        <lightning-select value={row.marginUOM} options={marginUomOptions} data-id={row.Id}
+                                            data-field="marginUOM" onchange={handleComboboxChange} class="uom-select">
+                                        </lightning-select>
+                                    </div>
+                                </td>
+
+                                 <td>
+                                    <lightning-input type="number" value={row.annualTradedVol} data-id={row.Id}
+                                        data-field="annualTradedVol" onchange={handleInputChange}></lightning-input>
+                                </td>
+
+                                <td>
+                                <lightning-select value={row.annualTradedUOM} options={annualTradedUomOptions} data-id={row.Id} data-field="Annual_Traded_UOM__c"
+                                    onchange={handleComboboxChange} class="uom-select" placeholder="--Select UOM--">
+                                </lightning-select>
+                                </td>
+
+
+                                <td data-label="Current Stock">
+                                    <div class="input-group">
+                                        <lightning-input type="number" value={row.currentStock} data-id={row.Id}
+                                            data-field="currentStock" formatter="currency" currency-code="USD"
+                                            onchange={handleInputChange} class="quantity-input"></lightning-input>
+
+                                        <lightning-select value={row.currentStockUOM} options={currentStockUomOptions}
+                                            data-id={row.Id} data-field="currentStockUOM"
+                                            onchange={handleComboboxChange} class="uom-select">
+                                        </lightning-select>
+                                    </div>
+                                </td>  
+                                <td>
+                                    <lightning-input type="text" value={row.feedback} data-id={row.Id}
+                                        data-field="feedback" onchange={handleInputChange}></lightning-input>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="slds-m-around_xsmall slds-align_absolute-center pagination">
+            <lightning-button label="Previous" onclick={handlePrev} disabled={disablePrev}></lightning-button>
+            <span class="page-info">Page {currentPage} of {totalPages}</span>
+            <lightning-button label="Next" onclick={handleNext} disabled={disableNext}></lightning-button>
+        </div>
+    </div>
+</template>

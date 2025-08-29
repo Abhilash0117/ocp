@@ -1,0 +1,7 @@
+<aura:component implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction" access="global" >
+	<aura:attribute name="recordId" type="Id"></aura:attribute>
+    
+    <lightning:card>
+        <c:createPlotFertilizerParameterRecords recordId="{!v.recordId}"/>
+    </lightning:card>
+</aura:component>

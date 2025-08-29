@@ -1,0 +1,24 @@
+.slds-table thead th {
+    background-color: #28a745  !important;
+    color: #d4edda !important;
+    font-weight: bold;
+}
+
+@media only screen and (max-width: 768px) {
+   .slds-scrollable_x {
+    overflow-x: auto !important;
+    display: block;
+    -webkit-overflow-scrolling: touch; 
+}
+
+.slds-scrollable_x table {
+    min-width: 700px;
+    width: max-content;
+}
+
+.slds-scrollable_x td,
+.slds-scrollable_x th {
+    white-space: nowrap;
+}
+
+}

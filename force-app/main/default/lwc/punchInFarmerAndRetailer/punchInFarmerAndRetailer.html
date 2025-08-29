@@ -1,0 +1,20 @@
+<template>
+    <lightning-card title="Punch-In Status">
+        <div class="container">
+            <template if:true={hasPunchIn}>
+                <p class="success">
+                    <lightning-icon icon-name="utility:check" alternative-text="Punched In"
+                                    size="small" class="slds-m-right_small"></lightning-icon>
+                    {punchInMessage}
+                </p>
+            </template>
+            <template if:false={hasPunchIn}>
+                <p class="error">
+                    <lightning-icon icon-name="utility:close" alternative-text="Not Punched In"
+                                    size="small" class="slds-m-right_small"></lightning-icon>
+                    {punchInMessage}
+                </p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

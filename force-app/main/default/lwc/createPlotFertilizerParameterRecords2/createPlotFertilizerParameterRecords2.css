@@ -1,0 +1,46 @@
+.mobile-scroll-container {
+    padding: 1.5rem;
+    max-width: 100%;
+}
+
+.table-scroll-wrapper {
+    overflow-x: auto;
+    width: 100%;
+}
+
+.table-scroll-wrapper table,
+.slds-scrollable_x table {
+    min-width: 1000px;
+    width: max-content;
+}
+
+.slds-table thead th {
+    background-color: #28a745 !important;
+    color: #d4edda !important;
+    font-weight: bold;
+}
+
+.slds-scrollable_x,
+.table-scroll-wrapper {
+    overflow-x: auto !important;
+    display: block;
+}
+
+.slds-scrollable_x td,
+.slds-scrollable_x th,
+.table-scroll-wrapper td,
+.table-scroll-wrapper th {
+    white-space: nowrap;
+}
+
+@media only screen and (max-width: 768px) {
+    lightning-input {
+        width: 100%;
+        margin-top: 0.5rem;
+    }
+
+    .slds-text-heading_medium {
+        font-size: 1rem;
+        text-align: center;
+    }
+}

@@ -1,0 +1,21 @@
+.container {
+    text-align: center;
+    padding: 1rem;
+}
+
+.checkin-image {
+    max-width: 80%;
+    height: 100px;
+    margin-bottom: 1rem;
+}
+
+.checkin-btn {
+    margin-top: 1rem;
+}
+
+.today-date {
+    margin: 10px 0;
+    font-size: 1rem;
+    color: #333;
+    font-weight: 500;
+}

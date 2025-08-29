@@ -1,0 +1,71 @@
+<template>
+    <lightning-card title="Fertilizer & Parameter Matrix">
+        <div class="slds-p-around_medium">
+            <div class="slds-scrollable_x">
+                <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered">
+                    <thead class="green-header">
+                        <tr>
+                            <th class="custom-cell">{cropName}</th>
+                            <th colspan={plotTreatments15.length}>Value as on 15 days</th>
+                            <th colspan={plotTreatments30.length}>Value after 30 days</th>
+                            <th colspan={plotTreatments60.length}>Value after 60 days</th>
+                            <th colspan={plotTreatments90.length}>Value after 90 days</th>
+                            <th colspan={plotTreatments120.length}>Value after 120 days</th>
+                            <th colspan={plotTreatments180.length}>Value after 180 days</th>
+                            <th colspan={plotTreatments300.length}>Value after 300 days</th>
+                        </tr>
+                        <tr>
+                            <th>Fertilizers</th>
+                            <template for:each={plotTreatments15} for:item="plot">
+                                <th key={plot.Id}>{plot.Name}</th>
+                            </template>
+                            <template for:each={plotTreatments30} for:item="plot">
+                                <th key={plot.Id}>{plot.Name}</th>
+                            </template>
+                            <template for:each={plotTreatments60} for:item="plot">
+                                <th key={plot.Id}>{plot.Name}</th>
+                            </template>
+                            <template for:each={plotTreatments90} for:item="plot">
+                                <th key={plot.Id}>{plot.Name}</th>
+                            </template>
+                            <template for:each={plotTreatments120} for:item="plot">
+                                <th key={plot.Id}>{plot.Name}</th>
+                            </template>
+                            <template for:each={plotTreatments180} for:item="plot">
+                                <th key={plot.Id}>{plot.Name}</th>
+                            </template>
+                            <template for:each={plotTreatments300} for:item="plot">
+                                <th key={plot.Id}>{plot.Name}</th>
+                            </template>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Fertilizer Rows -->
+                        <template for:each={fertilizerMatrix} for:item="row">
+                            <tr key={row.id}>
+                                <td>{row.name}</td>
+                                <template for:each={row.rates} for:item="rate">
+                                    <td key={rate}>{rate}</td>
+                                </template>
+                            </tr>
+                        </template>
+
+                        <tr class="section-divider">
+                            <td colspan="100%" class="section-label">Parameters</td>
+                        </tr>
+
+                        <!-- Parameter Rows -->
+                        <template for:each={parameterMatrix} for:item="row">
+                            <tr key={row.id}>
+                                <td>{row.name}</td>
+                                <template for:each={row.rates} for:item="rate">
+                                    <td key={rate}>{rate}</td>
+                                </template>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </lightning-card>
+</template>

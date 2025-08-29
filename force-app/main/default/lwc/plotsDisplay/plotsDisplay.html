@@ -1,0 +1,90 @@
+<template>
+    <lightning-card title="Available Plot/Treatment" class="slds-p-around_medium">
+        <template if:true={plotSections}>
+            <lightning-accordion allow-multiple-sections-open>
+                <template for:each={plotSections} for:item="plot">
+                    <lightning-accordion-section key={plot.treatmentId} name={plot.treatmentId} label={plot.treatmentName}>
+                        
+                        <!-- Fertilizer Application Table -->
+                        <div class="slds-var-m-top_medium">
+                            <h3 class="slds-text-title_caps slds-m-bottom_small"><b>Plot Fertilizer Application Records</b></h3>
+                            <div class="slds-scrollable_x">
+                                <template if:true={plot.fertilizerApplications}>
+                                    <template if:true={plot.fertilizerApplications.length}>
+                                        <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered">
+                                            <thead>
+                                                <tr class="slds-text-title_caps">
+                                                    <th scope="col">Plot Name</th>
+                                                    <th scope="col">Fertilizer Name</th>
+                                                    <th scope="col">Fertilizer Type</th>
+                                                    <th scope="col">Application Rate</th>
+                                                    <th scope="col">Application UOM</th>
+                                                    <th scope="col">MRP</th>
+                                                    <th scope="col">MRP UOM</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template for:each={plot.fertilizerApplications} for:item="fert">
+                                                    <tr key={fert.Id}>
+                                                        <td>{fert.plotName}</td>
+                                                        <td>{fert.fertilizerName}</td>
+                                                        <td>{fert.fertilizerType}</td>
+                                                        <td>{fert.applicationRate}</td>
+                                                        <td>{fert.applicationUom}</td>
+                                                        <td>{fert.mrpQty}</td>
+                                                        <td>{fert.mrpUom}</td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                    </template>
+                                    <template if:false={plot.fertilizerApplications.length}>
+                                        <p class="slds-text-color_weak" style="margin-bottom: 2px;"><i>No data available in Plot Fertilizer Application.</i></p>
+                                    </template>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- Parameter Application Table -->
+                        <div class="slds-m-bottom_medium">
+                            <h3 class="slds-text-title_caps slds-m-bottom_small"><b>Plot Parameter Application Records</b></h3>
+                            <div class="slds-scrollable_x">
+                                <template if:true={plot.parameterApplications}>
+                                    <template if:true={plot.parameterApplications.length}>
+                                        <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered">
+                                            <thead>
+                                                <tr class="slds-text-title_caps">
+                                                    <th scope="col">Plot Name</th>
+                                                    <th scope="col">Parameter Name</th>
+                                                    <th scope="col">Application Rate</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template for:each={plot.parameterApplications} for:item="param">
+                                                    <tr key={param.Id}>
+                                                        <td>{param.plotName}</td>
+                                                        <td>{param.parameterName}</td>
+                                                        <td>{param.applicationRate}</td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                    </template>
+                                </template>
+                            </div>
+
+                            <template if:false={plot.parameterApplications.length}>
+                                <p class="slds-text-color_weak"><i>No data available in Plot Parameter Application.</i></p>
+                            </template>
+                        </div>
+
+                    </lightning-accordion-section>
+                </template>
+            </lightning-accordion>
+        </template>
+
+        <template if:false={plotSections}>
+            <p class="slds-text-color_weak slds-p-around_medium">No Plot/Treatment data available.</p>
+        </template>
+    </lightning-card>
+</template>

@@ -1,0 +1,563 @@
+.full-page-container {
+    position: relative;
+    min-height: 83.5vh;
+    width: 100%;
+    overflow: hidden;
+}
+
+.vision-background {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 0;
+    /* Behind all other content */
+    pointer-events: none;
+    /* Prevent click blocking */
+}
+
+
+.header-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 12px;
+    background-color: rgba(0, 0, 0, 0.4);
+}
+
+.header-date {
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.logo {
+    height: 30px;
+    width: auto;
+}
+
+/* The outer circle wrapper */
+.circle {
+    width: 250px;
+    height: 250px;
+    position: relative;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Background SVG wave circles */
+.animated-circle {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    z-index: 0;
+}
+
+.wave-line {
+    fill: none;
+    stroke: white;
+    stroke-width: 1.5;
+    opacity: 0.6;
+    stroke-dasharray: 600;
+    stroke-dashoffset: 600;
+    animation: draw 6s infinite linear;
+}
+
+.line2 {
+    animation-delay: 0.3s;
+}
+
+.line3 {
+    animation-delay: 0.6s;
+}
+
+@keyframes draw {
+    0% {
+        stroke-dashoffset: 600;
+        opacity: 0.3;
+    }
+
+    50% {
+        stroke-dashoffset: 300;
+        opacity: 0.8;
+    }
+
+    100% {
+        stroke-dashoffset: 0;
+        opacity: 0.3;
+    }
+}
+
+/* Text inside the animated circle */
+.animated-text {
+    z-index: 1;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    text-align: center;
+    animation: fadeIn 2s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ---------------------------- */
+/* ✅ TOOLBAR STYLING (Appended) */
+/* ---------------------------- */
+
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.8);
+    padding: 10px 10px;
+    flex-wrap: wrap;
+}
+
+.toolbar-left {
+    color: #0057B7;
+    font-weight: bold;
+    font-size: 16px;
+    flex: 1;
+}
+
+.toolbar-center {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 5px;
+    overflow-x: auto;
+    justify-content: center;
+    flex: 2;
+}
+
+.toolbar-right {
+    display: flex;
+    gap: 8px;
+    flex: 1;
+    justify-content: flex-end;
+}
+
+.date-btn,
+.nav-btn,
+.start-btn,
+.end-btn {
+    padding: 6px 12px;
+    border: 1px solid #ccc;
+    background-color: white;
+    border-radius: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+    font-size: 14px;
+}
+
+.selected {
+    background-color: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.start-btn,
+.end-btn {
+    background-color: #28a745;
+    color: white;
+    border: none;
+}
+
+/* Hide mobile version by default, show desktop */
+.toolbar-center-desktop {
+    display: flex;
+}
+
+.toolbar-center-mobile {
+    display: none;
+}
+
+.start-btn:disabled {
+    background-color: #cccccc;
+    /* light gray */
+    color: #666666;
+    /* darker text */
+    cursor: not-allowed;
+    border: 1px solid #999999;
+}
+
+.end-btn:disabled {
+    background-color: #cccccc;
+    color: #666666;
+    border: 1px solid #999999;
+    cursor: not-allowed;
+}
+
+
+.create-visit-container {
+    display: flex;
+    justify-content: flex-end;
+    padding: 10px 10px;
+}
+
+.create-visit-btn {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 5px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.create-visit-btn:hover {
+    background-color: #0056b3;
+}
+
+.visit-card-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 10px;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.visit-left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 320px;
+    max-width: 48%;
+    z-index: 2;
+}
+
+.visit-left-wrapper {
+    background-color: rgba(0, 0, 0, 0.4);
+    /* ✅ glass effect */
+    border-radius: 12px;
+    padding: 10px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 20px;
+    max-height: 600px;
+    /* 👈 approx. 6 cards based on your padding */
+    overflow-y: auto;
+    scrollbar-width: none;
+    /* Firefox */
+    -ms-overflow-style: none;
+    /* IE/Edge */
+}
+
+/* Chrome, Safari, and newer Edge */
+.visit-left-wrapper::-webkit-scrollbar {
+    display: none;
+}
+
+.visit-card {
+    background-color: rgba(255, 255, 255, 0.9);
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.selected-visit-card {
+    background-color: #d6eaff;
+    /* light blue background */
+    border: 2px solid #007bff;
+    box-shadow: 0 0 8px rgba(0, 123, 255, 0.4);
+    transition: all 0.2s ease-in-out;
+}
+
+
+.visit-right {
+    flex: 1;
+    min-width: 320px;
+    max-width: 48%;
+    background-color: rgba(0, 0, 0, 0.4);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    display: flex;
+    //align-items: center;
+    justify-content: center;
+    color: #555;
+    z-index: 2;
+}
+
+.slds-tabs_scoped__content.slds-show {
+    height: 559px;
+    overflow-y: auto;
+    background-color: rgba(255, 255, 255, 0.9);
+    /* optional for better visibility */
+    padding: 16px;
+    //border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.slds-tabs_scoped__content.slds-show::-webkit-scrollbar {
+    display: none;
+}
+
+.slds-tabs_scoped__content.slds-show {
+    scrollbar-width: none;
+    /* Firefox */
+    -ms-overflow-style: none;
+    /* Internet Explorer */
+}
+
+
+.no-data-message {
+    background-color: rgba(255, 255, 255, 0.9);
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 20px;
+    max-width: 500px;
+    margin: 20px auto;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 500;
+    color: #555;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.tab-header {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 16px;
+    gap: 10px;
+}
+
+.tab-button {
+    padding: 8px 16px;
+    border: 1px solid #ccc;
+    background-color: white;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.tab-button.active {
+    background-color: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.tab-content {
+    text-align: center;
+    font-size: 14px;
+    color: #333;
+}
+
+.tab-panel-content {
+    height: 600px;
+    position: relative;
+    background-color: rgba(255, 255, 255, 0.9);
+    padding: 20px;
+    //border-radius: 8px;
+}
+
+.selected-visit-label {
+    color: white;
+    /* Make it readable on dark backgrounds */
+    font-size: 20px;
+    font-weight: bold;
+    text-shadow: 0px 1px 2px rgba(0, 0, 0, 0.6);
+    /* Adds contrast */
+}
+
+.white-icon lightning-primitive-icon {
+    --slds-c-icon-color-foreground-default: white;
+}
+
+
+
+/* Button top right */
+.tab-top-right {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+}
+
+/* Centered message */
+.tab-center-message {
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    font-weight: 500;
+    font-size: 16px;
+}
+
+
+
+/* Responsive */
+@media screen and (max-width: 768px) {
+    .circle {
+        width: 200px;
+        height: 200px;
+    }
+
+    .animated-text {
+        font-size: 18px;
+    }
+
+    .logo {
+        height: 24px;
+    }
+
+    /* ✅ TOOLBAR STYLING (Appended) */
+
+    .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .toolbar-left,
+    .toolbar-right,
+    .toolbar-center {
+        justify-content: center;
+        text-align: center;
+        margin: 5px 0;
+    }
+
+    .toolbar-right {
+        justify-content: center;
+    }
+
+    .visit-card-container {
+        flex-direction: column;
+        padding: 10px;
+    }
+
+    .visit-left,
+    .visit-right {
+        max-width: 100%;
+    }
+
+    .visit-card {
+        font-size: 13px;
+        padding: 12px;
+    }
+
+    /* Updated for horizontal (inline) layout */
+    .visit-card-content {
+        display: flex;
+        align-items: center;
+        /* align icon and text vertically centered */
+        gap: 12px;
+    }
+
+    /* Icon style */
+    .visit-icon {
+        flex-shrink: 0;
+        color: #5867dd;
+        /* Optional: brand color */
+        margin-top: 0;
+        /* Align with center vertically */
+    }
+
+    /* Text container */
+    .visit-info {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .visit-left-wrapper {
+        max-height: 380px;
+    }
+
+
+}
+
+@media screen and (max-width: 480px) {
+    .circle {
+        width: 160px;
+        height: 160px;
+        padding: 10px;
+    }
+
+    .animated-text {
+        font-size: 16px;
+    }
+
+    .logo {
+        height: 20px;
+    }
+
+    .header-date {
+        font-size: 12px;
+    }
+
+    /* ✅ TOOLBAR STYLING (Appended) */
+    .toolbar {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+    }
+
+    .toolbar-center-mobile {
+        flex: 1 1 auto;
+        display: flex !important;
+        overflow-x: auto;
+        gap: 6px;
+        padding: 4px 0;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .toolbar-center-mobile::-webkit-scrollbar {
+        display: none;
+    }
+
+    .toolbar-center-mobile .date-btn {
+        min-width: 70px;
+        font-size: 13px;
+        padding: 5px 10px;
+    }
+
+    .toolbar-right {
+        flex: 0 0 auto;
+        display: flex;
+        gap: 4px;
+    }
+
+    .start-btn,
+    .end-btn {
+        padding: 5px 10px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .toolbar-left {
+        display: none;
+        /* already shown in header */
+    }
+
+    .visit-left-wrapper {
+        max-height: 380px;
+    }
+
+    .selected-visit-label {
+        font-size: 15px;
+    }
+
+}

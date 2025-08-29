@@ -1,0 +1,342 @@
+/* Eco-friendly CSS with enhanced horizontal scrolling and sticky columns */
+.eco-friendly-container {
+    /* background-color: #f8faf7;
+    border-radius: 8px;
+    padding: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); */
+    width: 100%;
+    overflow: hidden;
+}
+
+.table-scroll-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background-color: #ffffff;
+    position: relative;
+    width: 100%;
+    max-width: 100vw;
+}
+
+.table-wrapper {
+    min-width: max-content;
+    width: 100%;
+}
+
+.responsive-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: auto;
+    min-width: 800px; /* Minimum width to ensure all columns are visible */
+}
+
+/* Sticky columns styling */
+.sticky-column {
+    position: sticky;
+    z-index: 1;
+    background-color: white;
+    will-change: transform;
+    box-shadow: 2px 0 4px rgba(0,0,0,0.1);
+}
+
+.sticky-column.serial-number {
+    left: 0;
+    min-width: 60px;
+    max-width: 60px;
+    text-align: center;
+    z-index: 2;
+}
+
+.sticky-column.fertilizer-name {
+    left: 60px;
+    /* min-width: 180px;
+    max-width: 180px; */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    z-index: 2;
+}
+
+/* Header styling */
+.responsive-table th {
+    background-color: #4caf50;
+    color: white;
+    font-weight: 500;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    padding: 12px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.responsive-table th.sticky-column {
+    z-index: 4;
+}
+
+/* Cell styling */
+.responsive-table td {
+    padding: 8px;
+    vertical-align: middle;
+    border-right: 1px solid #e0e0e0;
+    border-bottom: 1px solid #e0e0e0;
+    background-color: #ffffff;
+    //min-width: 120px;
+}
+
+.responsive-table tr:hover td {
+    background-color: #f1f8e9;
+}
+
+/* Input group styling */
+.input-group {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-width: 180px;
+}
+
+.quantity-input {
+    min-width: 70px;
+    flex: 1;
+}
+
+.uom-select {
+    min-width: 80px;
+    flex: 1;
+}
+
+.full-width-input {
+    width: 100%;
+    min-width: 120px;
+}
+
+/* Pagination */
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 0;
+}
+
+.page-info {
+    color: #2e7d32;
+    font-weight: 500;
+}
+
+/* Right border for sticky columns */
+.sticky-column.fertilizer-name::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: 1px;
+    background-color: #e0e0e0;
+}
+
+/* Combobox styling 
+.slds-combobox__form-element {
+    min-height: 2.5rem;
+}
+
+.slds-dropdown {
+    max-height: 15rem;
+    overflow-y: auto;
+    border-radius: 4px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    border: 1px solid #e0e0e0;
+}
+
+.slds-dropdown__item {
+    padding: 0.75rem 1rem;
+}
+
+.slds-dropdown__item:hover {
+    background-color: #f1f8e9;
+}
+*/
+
+
+/* Horizontal scrollbar styling */
+.table-scroll-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.table-scroll-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 0 0 8px 8px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb {
+    background: #c8e6c9;
+    border-radius: 4px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb:hover {
+    background: #a5d6a7;
+}
+
+/* ==================== */
+/* Mobile Responsiveness */
+/* ==================== */
+@media (max-width: 767px) {
+   /* .eco-friendly-container {
+        padding: 0;
+        overflow-x: hidden;
+    }*/
+     .input-group {
+        align-items: center;
+        height: 20px;
+    }
+    .input-group .slds-input,
+    .input-group .slds-select {
+        height: 40px !important;
+        padding: 6px 8px !important;
+        font-size: 12px !important;
+        line-height: normal !important;
+        box-sizing: border-box;
+    }
+
+    .input-group input,
+    .input-group select {
+        -webkit-appearance: none;
+        appearance: none;
+        height: 20px !important;
+        vertical-align: middle;
+    }
+
+    .table-scroll-container {
+        border: none;
+        border-radius: 0;
+        max-width: 100vw;
+        margin: 0 -0.5rem;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .responsive-table {
+        min-width: 600px;
+        font-size: 14px;
+    }
+
+    /* Sticky columns adjustments */
+    .sticky-column,
+    .sticky-column.serial-number,
+    .sticky-column.fertilizer-name{
+        position: static;
+        min-width: auto;
+        max-width: none;
+        box-shadow: none;;
+        z-index: auto;
+        
+    }
+
+    /* Table header and cells */
+    .responsive-table th {
+        padding: 4px 2px;
+        font-size: 12px;
+        white-space: nowrap;
+        position: static;
+    }
+
+    .responsive-table td {
+        padding: 6px 4px;
+        font-size: 12px;
+    }
+
+    /* Input group adjustments */
+    .input-group {
+        display: flex;
+        flex-direction: row;
+        gap: 4px;
+        min-width: 150px;
+        align-items: center;
+        height: 40px;
+    }
+
+    .quantity-input,
+    .uom-select {
+        flex: 1;
+        min-width: 0;
+        width: auto;
+    }
+     .quantity-input {
+        min-width: 60px;
+    }
+
+    .full-width-input {
+        width: 100%;
+        min-width: 60px;
+    }
+    .uom-select {
+        min-width: 70px;
+    }
+    
+
+    /* Pagination adjustments */
+    .pagination {
+        gap: 8px;
+        padding: 8px 0;
+        flex-wrap: nowrap;
+    }
+
+    .page-info {
+        white-space: nowrap;
+    }
+
+    /* Visual cue for horizontal scrolling */
+    .table-scroll-container:after {
+        content: "→";
+        position: absolute;
+        right: 5px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #4caf50;
+        font-size: 16px;
+        opacity: 0.6;
+        animation: pulse 2s infinite;
+        pointer-events: none;
+    }
+
+    @keyframes pulse {
+        0% { opacity: 0.3; }
+        50% { opacity: 0.8; }
+        100% { opacity: 0.3; }
+    }
+}
+
+/* Very small devices (phones, 400px and down) */
+@media (max-width: 400px) {
+    .responsive-table {
+        min-width: 550px;
+    }
+
+    .responsive-table th,
+    .responsive-table td {
+        /* Here the S.No field Choopped issue is handled*/
+        padding: 6px 6px;
+    }
+.input-group {
+        gap: 2px;
+        min-width: 130px;
+    }
+
+    .quantity-input {
+        min-width: 50px;
+    }
+    
+    .uom-select {
+        min-width: 60px;
+    }
+     /* Optional: Make sure scroll container still has left padding */
+    .table-scroll-container {
+        padding-left: 12px;
+        padding-right: 8px;
+        box-sizing: border-box;
+    }
+
+}

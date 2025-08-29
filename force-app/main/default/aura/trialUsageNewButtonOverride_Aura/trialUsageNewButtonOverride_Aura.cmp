@@ -1,0 +1,12 @@
+<aura:component 
+    implements="force:hasRecordId,force:lightningQuickAction,lightning:actionOverride,force:hasSObjectName,flexipage:availableForAllPageTypes,lightning:isUrlAddressable"
+    access="global">
+
+    <aura:attribute name="modalBody" type="Object"/>
+    <aura:attribute name="pageReference" type="Object"/>
+    <lightning:overlayLibrary aura:id="overlayLib"/>
+    <lightning:navigation aura:id="navService"/>
+  
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    <aura:handler name="change" value="{!v.pageReference}" action="{!c.doInit}"/>
+</aura:component>

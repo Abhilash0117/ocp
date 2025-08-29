@@ -1,0 +1,31 @@
+.large-modal .slds-modal__container {
+    width: 1100px;
+    max-width: 95vw;
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+.wide-input .slds-input {
+    width: 180px !important;
+}
+
+.large-modal lightning-combobox {
+    width: 180px;
+}
+.scroll-container {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.input-width{
+    max-width: 100px;
+    width: 100px;
+}
+:host {
+    overflow: visible;
+}
+
+.required::after {
+    content: " *";
+    color: red;
+    font-weight: bold;
+}

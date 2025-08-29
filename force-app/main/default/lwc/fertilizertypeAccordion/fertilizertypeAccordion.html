@@ -1,0 +1,115 @@
+<template>
+    <lightning-quick-action-panel header="Add/Edit Fertilizer Usages">
+        <div class="page-wrapper">
+            <template if:true={isLoading}>
+                <div class="slds-align_absolute-center" style="height: 300px;">
+                    <lightning-spinner alternative-text="Loading..." size="large"></lightning-spinner>
+                </div>
+            </template>
+
+            <template if:false={isLoading}>
+                <div class="page-wrapper">
+                    <template if:true={hasError}>
+                        <div class="slds-p-around_large slds-text-align_center">
+                            <lightning-icon icon-name="utility:error" size="large"></lightning-icon>
+                            <h2 class="slds-text-heading_medium slds-m-top_medium">
+                                {errorMessage}
+                            </h2>
+                        </div>
+                    </template>
+
+                    <template if:false={hasError}>
+                        <div class="content" onscroll={handleScroll}>
+                            <template if:true={isLoading}>
+                                <lightning-spinner alternative-text="Loading..."></lightning-spinner>
+                            </template>
+
+                            <template if:false={isLoading}>
+                                <div class="accordion-container">
+                                    <lightning-accordion allow-multiple-sections-open active-section-name={activeSections}>
+
+                                        <template if:true={groupedFertilizers.Primary}>
+                                            <lightning-accordion-section name="Primary Fertilizer" label="Primary Fertilizer">
+                                                <template if:true={groupedFertilizers.Primary.length}>
+                                                    <c-fertilizer-table-viewer
+                                                        records={groupedFertilizers.Primary}
+                                                        onfieldchange={handleFieldChange}
+                                                        section-type="Primary Fertilizer"
+                                                        onshowerror={handleShowError}>
+                                                    </c-fertilizer-table-viewer>
+                                                </template>
+                                                <template if:false={groupedFertilizers.Primary.length}>
+                                                    <p class="no-record-message">
+                                                        No fertilizer records are available for this type.
+                                                    </p>
+                                                </template>
+                                            </lightning-accordion-section>
+                                        </template>
+
+                                        <template if:true={groupedFertilizers.Secondary}>
+                                            <lightning-accordion-section name="Secondary/Micronutrients" label="Secondary/Micronutrients">
+                                                <template if:true={groupedFertilizers.Secondary.length}>
+                                                    <c-fertilizer-table
+                                                        records={groupedFertilizers.Secondary}
+                                                        onfieldchange={handleFieldChange1}
+                                                        section-type="Secondary/Micronutrients"
+                                                        onshowerror={handleShowError}>
+                                                    </c-fertilizer-table>
+                                                </template>
+                                                <template if:false={groupedFertilizers.Secondary.length}>
+                                                    <p class="no-record-message">
+                                                        No fertilizer records are available for this type.
+                                                    </p>
+                                                </template>
+                                            </lightning-accordion-section>
+                                        </template>
+
+                                        <template if:true={groupedFertilizers.Nano}>
+                                            <lightning-accordion-section name="Nano Fertilizer" label="Nano Fertilizer">
+                                                <template if:true={groupedFertilizers.Nano.length}>
+                                                    <c-fertilizer-table
+                                                        records={groupedFertilizers.Nano}
+                                                        onfieldchange={handleFieldChange1}
+                                                        section-type="Nano Fertilizer"
+                                                        onshowerror={handleShowError}>
+                                                    </c-fertilizer-table>
+                                                </template>
+                                                <template if:false={groupedFertilizers.Nano.length}>
+                                                    <p class="no-record-message">
+                                                        No fertilizer records are available for this type.
+                                                    </p>
+                                                </template>
+                                            </lightning-accordion-section>
+                                        </template>
+
+                                        <lightning-accordion-section name="OtherFertilizers" label="Other Fertilizers">           
+                                            <c-farmland-other-fertilizer-table-viewer
+                                             record-id={recordId}>
+                                            </c-farmland-other-fertilizer-table-viewer>        
+                                         </lightning-accordion-section>
+
+                                    </lightning-accordion>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <div slot="footer" class="slds-align_absolute-center slds-grid">
+                <lightning-button
+                    class="slds-m-right_small"
+                    label="Cancel"
+                    variant="neutral"
+                    onclick={handleCancel}>
+                </lightning-button>
+
+                <lightning-button
+                    label="Submit"
+                    variant="brand"
+                    onclick={handleSubmit}>
+                </lightning-button>
+            </div>
+        </div>
+    </lightning-quick-action-panel>
+</template>

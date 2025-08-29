@@ -1,0 +1,14 @@
+<aura:component implements="lightning:actionOverride,force:hasRecordId,force:hasSObjectName"
+                controller="CustomTrialScreen_Controller" access="global">
+    
+    <aura:attribute name="newTabId" type="String" />
+    <aura:attribute name="isMobile" type="Boolean" default="false" />
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+
+    <aura:if isTrue="{!not(v.isMobile)}">
+        <lightning:workspaceAPI aura:id="workspace" />
+    </aura:if>
+
+    <c:customTrialScreen ontrialcreated="{!c.handleTrialCreated}" />
+</aura:component>

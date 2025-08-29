@@ -1,0 +1,137 @@
+<template>
+  <lightning-card>
+    <div class="slds-card__header slds-grid slds-grid_align-center" style="margin-top: 0.25rem; margin-bottom: 0;">
+      <h2 class="slds-text-heading_medium" style="margin-top:-10px;">{cardTitle}</h2>
+    </div>
+
+    <hr class="slds-m-bottom_x-small" style="margin-top: 0.25rem;" />
+
+    <div class="slds-p-around_small" style="padding-top: 0.5rem;">
+
+      <!--TRIAL FORM-->
+      <template if:true={showTrialForm}>
+        <lightning-record-edit-form object-api-name="Trial__c" onerror={handleError}>
+          <div class="slds-grid slds-wrap slds-gutters">
+
+            <!-- LEFT Column (Type, Status) -->
+            <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+              <lightning-input-field field-name="Start_Date__c" value={trialRecord.Start_Date__c}
+                onchange={handleInputChange}>
+              </lightning-input-field>
+              <lightning-input-field field-name="End_Date__c" value={endDate} onchange={handleInputChange}>
+              </lightning-input-field>
+
+            </div>
+
+            <!-- RIGHT Column (Start Date, End Date) -->
+            <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+              <lightning-input-field field-name="Type__c" value={type} onchange={handleInputChange}>
+              </lightning-input-field>
+              <lightning-input-field field-name="Status__c" value={status} onchange={handleInputChange}>
+              </lightning-input-field>
+            </div>
+          </div>
+
+          <!-- ACTION BUTTONS -->
+          <div class="slds-m-top_medium slds-grid slds-grid_align-end">
+            <lightning-button variant="neutral" label="Cancel" onclick={handleCancel} class="slds-m-right_small">
+            </lightning-button>
+            <lightning-button label="Save & Next" variant="brand" onclick={handleNext}></lightning-button>
+          </div>
+        </lightning-record-edit-form>
+      </template>
+
+      <!--FARMLAND RECORDS TABLE -->
+      <template if:true={showFarmlands}>
+
+        <div class="slds-grid slds-wrap slds-grid_align-spread slds-m-bottom_small slds-p-around_x-small">
+          <div class="slds-col slds-p-right_small">
+            <h2 class="slds-text-heading_medium"></h2>
+          </div>
+
+          <!-- Search Inputs -->
+          <div class="slds-col">
+            <div class="slds-grid slds-gutters">
+              <div class="slds-col">
+                <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left">
+                  <lightning-icon icon-name="utility:search" alternative-text="Search" size="x-small"
+                    class="slds-icon slds-input__icon slds-input__icon_left"></lightning-icon>
+                  <input
+                    type="search"
+                    class="slds-input"
+                    placeholder="Search for Farmer..."
+                    value={farmerFilter}
+                    oninput={handleFarmerFilterChange}
+                  />
+                </div>
+              </div>
+
+              <div class="slds-col">
+                <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left">
+                  <lightning-icon icon-name="utility:search" alternative-text="Search" size="x-small"
+                    class="slds-icon slds-input__icon slds-input__icon_left"></lightning-icon>
+                  <input
+                    type="search"
+                    class="slds-input"
+                    placeholder="Search by City..."
+                    value={cityFilter}
+                    oninput={handleCityFilterChange}/>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROCESSING SPINNER-->
+        <template if:true={isSaving}>
+          <div class="overlay">
+            <div class="spinner-box">
+              <div class="leo-border-1">
+                <div class="leo-core-1"></div>
+              </div>
+              <div class="leo-border-2">
+                <div class="leo-core-2"></div>
+              </div>
+            </div>
+            <div class="spinner-text">Saving your Trial. Please wait...</div>
+          </div>
+        </template>
+
+        <!-- DATATABLE -->
+        <div class="datatable-container">
+          <lightning-datatable key-field="Id" data={paginatedFarmlands} columns={columns}
+            selected-rows={selectedRowIdsForCurrentPage} onrowselection={handleRowSelection}>
+          </lightning-datatable>
+        </div>
+
+        <!-- PAGINATION + ACTIONS -->
+        <div class="slds-align-left slds-text-body_regular slds-m-bottom_x-small">
+          Page {currentPage} of {totalPages} | Total records: {totalRecords}
+        </div>
+
+        <div class="slds-grid slds-wrap slds-m-top_small">
+          <!-- Pagination Buttons -->
+          <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-around_x-small">
+            <lightning-button variant="neutral" label="Previous" onclick={handlePrevious} disabled={disablePrevious}
+              class="slds-m-right_small"></lightning-button>
+            <lightning-button variant="neutral" label="Next" onclick={handleNextPage} disabled={disableNext}>
+            </lightning-button>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-around_x-small slds-text-align_right">
+            <lightning-button variant="neutral" label="Back" onclick={handleBack} class="slds-m-right_small">
+            </lightning-button>
+            <lightning-button variant="neutral" label="Cancel" onclick={handleFaramlandsCancel}
+              class="slds-m-right_small">
+            </lightning-button>
+            <lightning-button variant="brand" label="Save" onclick={handleSave} disabled={isSaving}></lightning-button>
+          </div>
+        </div>
+
+
+      </template>
+
+    </div>
+  </lightning-card>
+</template>

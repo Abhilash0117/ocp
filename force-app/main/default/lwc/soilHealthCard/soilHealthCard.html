@@ -1,0 +1,145 @@
+<template>
+    <div class="wrapper">
+        <div class="header">
+            <div class="title">Soil Health Card</div>
+        </div>
+
+        <!-- Filters aligned to top right -->
+        <div class="filter-bar">
+            <lightning-input
+                type="text"
+                label="Farmer Name"
+                placeholder="Search Farmer Name..."
+                value={farmerName}
+                onchange={handleFilter}
+                class="filter-input"
+                data-id="farmerName">
+            </lightning-input>
+
+         
+        </div>
+
+        <!-- Scrollable table -->
+        <div class="table-scroll-container">
+            <div class="table-wrapper">
+                <table class="slds-table slds-table_bordered slds-table_cell-buffer responsive-table">
+                    <thead>
+                        <tr class="slds-text-title_caps">
+                            <th class="sticky-column serial-number">
+                                <lightning-input type="checkbox" value={SelectAll} onchange={handleSelectedAll} checked={selectAllChecked} data-id="checkbox"></lightning-input>
+                            </th>
+                            <th class="sticky-column fertilizer-name">Team Member</th>
+                            <!-- <th class="sticky-col-3">Farmland</th> -->
+                            <th class="sticky-column farmer-name">Farmer</th>
+                            <th class="soil-health-header" colspan="999"> Soil Health Card </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={paginatedData} for:item="teamMember">
+                            <tr key={teamMember.Id}>
+                                <td class="sticky-column serial-number">
+                                    <lightning-input type="checkbox" onchange={handleRowCheckboxChange} data-id={teamMember.Id} checked={teamMember.isSelected}></lightning-input>
+                                </td>
+                                <td class="sticky-column fertilizer-name">{teamMember.Name}</td>
+                                <!-- <td class="sticky-col-3">{teamMember.Farmland__r.Name}</td> -->
+                                <td class="sticky-column farmer-name">{teamMember.Farmland__r.Farmer__r.Name}</td>
+                                <td colspan="999">
+                                    <div class="soil-health-fields">
+                                        <span>
+                                            <lightning-input type="Number" label="Available Nitrogen(N)" disabled={teamMember.fieldsDisabled} value={teamMember.AvailableNitrogen} onchange={handleInput} data-id="AvailableNitrogen" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span>
+                                            <lightning-input type="Number" label="Available Phosphorous(P)" 
+                                            disabled={teamMember.fieldsDisabled} value={teamMember.AvailablePhosphorous} onchange={handleInput} 
+                                            data-id="AvailablePhosphorous" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span>
+                                            <lightning-input type="Number" label="Available Potassium(K)" disabled={teamMember.fieldsDisabled} value={teamMember.AvailablePotassium} onchange={handleInput} data-id="AvailablePotassium" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span>
+                                            <lightning-input type="Number" label="Boron(B)" value={teamMember.Boron} disabled={teamMember.fieldsDisabled} onchange={handleInput} data-id="Boron" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span>
+                                            <lightning-input type="Number" label="Carbon Stock T/Ha" value={teamMember.CarbonStock} disabled={teamMember.fieldsDisabled} onchange={handleInput} data-id="CarbonStock" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span>
+                                            <lightning-input type="Number" label="Copper(Cu)" value={teamMember.Copper} disabled={teamMember.fieldsDisabled} onchange={handleInput} data-id="Copper" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span>
+                                            <lightning-input type="Number" label="Ec" value={teamMember.Ec} disabled={teamMember.fieldsDisabled} onchange={handleInput} data-id="Ec" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span>
+                                            <lightning-input type="Number" label="Iron(Fe)" value={teamMember.Iron} disabled={teamMember.fieldsDisabled} onchange={handleInput} data-id="Iron" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span>
+                                            <lightning-input type="Number" label="Manganese(Mn)" value={teamMember.Manganese} disabled={teamMember.fieldsDisabled} onchange={handleInput} data-id="Manganese" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span> 
+                                            <lightning-input type="Number" label="Organic Carbon(SOC)" value={teamMember.OrganicCarbon} disabled={teamMember.fieldsDisabled} onchange={handleInput} data-id="OrganicCarbon" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span>
+                                            <lightning-input type="Number" label="Organic Matter" value={teamMember.OrganicMatter} disabled={teamMember.fieldsDisabled} onchange={handleInput} data-id="OrganicMatter" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span>
+                                            <lightning-input type="Number" label="Sulphur (S)" value={teamMember.Sulphur} disabled={teamMember.fieldsDisabled} onchange={handleInput} data-id="Sulphur" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span>
+                                            <lightning-input type="Number" label="PH" value={teamMember.ph} disabled={teamMember.fieldsDisabled} onchange={handleInput} data-id="ph" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span>
+                                            <lightning-input type="Number" label="Zinc(Zn)" value={teamMember.Zinc} disabled={teamMember.fieldsDisabled} onchange={handleInput} data-id="Zinc" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span> 
+                                            <lightning-input type="Number" label="Soil Depth" value={teamMember.SoilDepth} disabled={teamMember.fieldsDisabled} onchange={handleInput} data-id="SoilDepth" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span>
+                                        <lightning-input type="text" label="Soil Health Index" value={teamMember.SoilHealthIndex} disabled={teamMember.fieldsDisabled} onchange={handleInput} data-id="SoilHealthIndex" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span>
+                                            <lightning-input type="text" label="DAP" value={teamMember.dap} disabled={teamMember.fieldsDisabled} onchange={handleInput} data-id="dap" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span>
+                                            <lightning-input type="text" label="MOP-1" value={teamMember.MOP1} disabled={teamMember.fieldsDisabled} onchange={handleInput} data-id="MOP1" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span>
+                                            <lightning-input type="text" label="Urea-1" value={teamMember.Urea1} disabled={teamMember.fieldsDisabled}  onchange={handleInput} data-id="Urea1" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span>
+                                            <lightning-input type="text" label="SSP" value={teamMember.ssp} disabled={teamMember.fieldsDisabled} onchange={handleInput} data-id="ssp" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span>
+                                            <lightning-input type="text" label="MOP-2" value={teamMember.MOP2} disabled={teamMember.fieldsDisabled} onchange={handleInput} data-id="MOP2" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span> 
+                                            <lightning-input type="text" label="Urea-2" value={teamMember.Urea2} disabled={teamMember.fieldsDisabled} onchange={handleInput} data-id="Urea2" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span>
+                                            <lightning-input type="text" label="TSP" value={teamMember.Tsp}  disabled={teamMember.fieldsDisabled} onchange={handleInput} data-id="Tsp" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span>
+                                            <lightning-input type="text" label="MOP-3" value={teamMember.MOP3} disabled={teamMember.fieldsDisabled} onchange={handleInput} data-id="MOP3" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                        <span>
+                                        <lightning-input type="text" label="Urea-3" value={teamMember.Urea3} disabled={teamMember.fieldsDisabled} onchange={handleInput} data-id="Urea3" data-row-id={teamMember.Id}></lightning-input>
+                                        </span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="action-buttons-container">
+       <div class="pagination-controls slds-m-bottom_medium slds-align_absolute-center">
+            <lightning-button label="Previous" onclick={handlePrevPage} disabled={isFirstPage} ></lightning-button>
+            <span class="slds-m-horizontal_small">Page {currentPage} of {totalPages}</span>
+            <lightning-button label="Next" onclick={handleNextPage} disabled={isLastPage}></lightning-button>
+        </div>
+         <div class="save-close-buttons slds-align_absolute-center">
+            <lightning-button variant="brand" label="Save" title="Save" onclick={handleSave}></lightning-button>
+            <lightning-button variant="brand" label="Close" title="Close" onclick={handleClose} class="slds-m-left_small"></lightning-button>
+        </div>
+    </div>
+</template>

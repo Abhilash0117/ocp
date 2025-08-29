@@ -1,0 +1,51 @@
+.section-divider {
+    background-color: #f3f2f2;
+}
+
+.section-label {
+    font-weight: bold;
+    text-align: left;
+    padding: 0rem;
+    font-size: 1rem;
+
+    background-color: #28a745 !important;
+    color: #d4edda !important;
+    font-weight: bold;
+    
+}
+
+.green-header th{
+background-color: #28a745 !important;
+    color: #d4edda !important;
+    font-weight: bold;
+}
+
+/* trialMatrixTable.css */
+
+/* First column (cropName / row.name) */
+table th:first-child,
+table td:first-child {
+    position: sticky;
+    left: 0;
+    background: white;
+    z-index: 3; /* higher than normal cells */
+    border-right: 1px solid #ccc; /* optional for separation */
+}
+
+/* Second column (Fertilizers / Parameters) */
+table th:nth-child(2),
+table td:nth-child(2) {
+    position: sticky;
+    left: 120px; /* width of first column, adjust as needed */
+    background: white;
+    z-index: 3;
+    border-right: 1px solid #ccc;
+}
+
+/* Optional: keep header row on top while scrolling vertically */
+thead th {
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 4;
+}

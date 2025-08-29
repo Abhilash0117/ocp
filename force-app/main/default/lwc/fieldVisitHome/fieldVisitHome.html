@@ -1,0 +1,238 @@
+<template>
+    <div class="full-page-container" style={bgStyle}>
+        <div class="header-container">
+            <img src={logoUrl} alt="OCP Logo" class="logo" />
+            <div class="header-date">
+                {formattedSelectedDate}
+            </div>
+        </div>
+
+        <!-- TOP TOOLBAR START -->
+        <div class="toolbar">
+
+            <!-- Desktop: with arrows -->
+            <div class="toolbar-center toolbar-center-desktop">
+                <button class="nav-btn" onclick={handlePrev}>←</button>
+                <template for:each={visibleDates} for:item="day">
+                    <button
+                        key={day.key}
+                        class={day.buttonClass}
+                        onclick={handleDateClick}
+                        data-date={day.date}
+                    >
+                        {day.label}
+                    </button>
+                </template>
+                <button class="nav-btn" onclick={handleNext}>→</button>
+            </div>
+
+            <!-- Mobile: no arrows, scrollable -->
+            <div class="toolbar-center toolbar-center-mobile">
+                <template for:each={visibleDates} for:item="day">
+                    <button
+                        key={day.key}
+                        class={day.buttonClass}
+                        onclick={handleDateClick}
+                        data-date={day.date}
+                    >
+                        {day.label}
+                    </button>
+                </template>
+            </div>
+
+            <div class="toolbar-right">
+                <button class="start-btn" onclick={handleStartDay} disabled={startDisabled}>Start Day</button>
+                <button class="end-btn" onclick={handleEndDay} disabled={endDisabled}>End Day</button>
+            </div>
+        </div>
+        <!-- TOP TOOLBAR END -->
+
+        <template if:true={showCreateVisit}>
+            <div class="create-visit-container">
+                <button class="create-visit-btn" onclick={handleCreateVisit}>Create Visit</button>
+            </div>
+        </template>
+
+        <template if:true={showCreateVisitCard}>
+            <div class="visit-card-container">
+                <div class="visit-left">
+                    <div class="visit-left-wrapper">
+                        <template for:each={todayVisits} for:item="visit">
+                            <div key={visit.Id} class={visit.cardClass} onclick={handleVisitClick} data-id={visit.Id}
+                                data-name={visit.Name}>
+
+                                <!-- Checkout Button in Top-Right -->
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div style="display:flex; align-items:baseline; gap:16px;">
+                                        <lightning-icon icon-name="standard:task" alternative-text="Visit" size="small"
+                                            class="visit-icon">
+                                        </lightning-icon>
+                                        <div class="visit-text">
+                                            <p><strong>Visit Name:</strong> {visit.Name}</p>
+                                            <p><strong>Punch-In Time:</strong> {visit.formattedPunchIn}</p>
+                                            <p><strong>Punch-Out Time:</strong> {visit.formattedPunchOut}</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Show button only if not checked out -->
+                                    <template if:false={visit.Punch_Out_Date_Time__c}>
+                                        <lightning-button label="Punch-out" variant="destructive" size="small"
+                                            onclick={handleCheckout} data-id={visit.Id} class="slds-m-left_small">
+                                        </lightning-button>
+                                    </template>
+
+                                </div>
+
+                            </div>
+                        </template>
+                    </div>
+                </div>
+                <div class="visit-right">
+                    <div class="slds-tabs_scoped">
+                        <div class="slds-grid slds-grid_align-spread">
+                            <ul class="slds-tabs_scoped__nav" role="tablist">
+                                <li class="slds-tabs_scoped__item {farmerTabClass}" title="Farmer" role="presentation">
+                                    <a class="slds-tabs_scoped__link" href="javascript:void(0);" role="tab" tabindex="0"
+                                        onclick={handleFarmerTab}>
+                                        Farmer
+                                    </a>
+                                </li>
+                                <li class="slds-tabs_scoped__item {accountTabClass}" title="Account"
+                                    role="presentation">
+                                    <a class="slds-tabs_scoped__link" href="javascript:void(0);" role="tab"
+                                        tabindex="-1" onclick={handleAccountTab}>
+                                        Account
+                                    </a>
+                                </li>
+                            </ul>
+
+                            <!-- ⬇️ Selected Visit Name shown in center ⬇️ -->
+                            <div class="slds-align_absolute-center selected-visit-label">
+                                <template if:true={selectedVisitName}>
+                                    {selectedVisitName}
+                                </template>
+                            </div>
+
+                            <!-- Right-side buttons (shown only if visit is selected) -->
+                            <template if:true={selectedVisitId}>
+                                <div>
+                                    <lightning-button label="Create" icon-name="utility:people" icon-position="left"
+                                        onclick={handleCreateAction} variant="brand" class="slds-m-left_x-small">
+                                    </lightning-button>
+                                </div>
+                            </template>
+
+                        </div>
+
+                        <div class="slds-tabs_scoped__content slds-show tab-panel-content" role="tabpanel">
+                            <template if:true={isFarmerTab}>
+                                <div class="slds-scrollable_x">
+                                    <table
+                                        class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                                        <thead>
+                                            <tr>
+                                                <th>SR No.</th>
+                                                <th>Name</th>
+                                                <th>Phone</th>
+                                                <th>Email</th>
+                                                <th>Land Type</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template for:each={farmerList} for:item="farmer" for:index="index">
+                                                <tr key={farmer.Id}>
+                                                    <td>{farmer.srNo}</td>
+                                                    <td>
+                                                        <a href={farmer.recordUrl} target="_blank">{farmer.Name}</a>
+                                                    </td>
+                                                    <td>{farmer.Mobile_Number__c}</td>
+                                                    <td>{farmer.Email__c}</td>
+                                                    <td>{farmer.Land_Type__c}</td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </template>
+
+                            <template if:true={isAccountTab}>
+                                <div class="slds-scrollable_x">
+                                    <table
+                                        class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                                        <thead>
+                                            <tr>
+                                                <th>SR No.</th>
+                                                <th>Account Name</th>
+                                                <th>Phone</th>
+                                                <th>Avg Land Area</th>
+                                                <th>Market</th>
+                                                <th>No. of Retailers</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template for:each={accountList} for:item="acc" for:index="index">
+                                                <tr key={acc.Id}>
+                                                    <td>{acc.srNo}</td>
+                                                    <td>
+                                                        <a href={acc.recordUrl} target="_blank">{acc.Name}</a>
+                                                    </td>
+                                                    <td>{acc.Phone}</td>
+                                                    <td>{acc.Farmer_s_Average_Landholding_area__c}</td>
+                                                    <td>{acc.Market__c}</td>
+                                                    <td>{acc.No_Of_Retailers_Connect__c}</td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </template>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </template>
+        <!-- ✅ Checkout Confirmation Modal -->
+        <template if:true={showCheckoutModal}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <h2 class="slds-modal__title">Confirm Punch-out</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <p>Are you sure you want to Punch-out this visit?</p>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button variant="neutral" label="No" onclick={handleCancelCheckout}>
+                        </lightning-button>
+                        <lightning-button variant="brand" label="Yes" onclick={handleConfirmCheckout}
+                            class="slds-m-left_small">
+                        </lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+        <template if:true={noVisitDataMessage}>
+            <div class="no-data-message">
+                <p>{noVisitDataMessage}</p>
+            </div>
+        </template>
+
+        <div class="vision-background">
+            <div class="circle">
+                <svg class="animated-circle" viewBox="0 0 200 200">
+                    <circle cx="100" cy="100" r="95" class="wave-line line1" />
+                    <circle cx="100" cy="100" r="90" class="wave-line line2" />
+                    <circle cx="100" cy="100" r="85" class="wave-line line3" />
+                </svg>
+                <div class="animated-text">
+                    Our vision for<br />
+            a sustainable<br />
+            future
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

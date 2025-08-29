@@ -1,0 +1,22 @@
+<template>
+ 
+     <div slot="header" class="custom-header">
+    Create Farmers/Retailers
+  </div>
+        <lightning-tabset active-tab-value={activeTab} onchange={handleTabChange} ontabactive={handleTabActive}>
+        
+            <lightning-tab label="Farmers" value="farmers" onactive={handleActive}>
+                <c-lead-creation-table class="farmers-tab"  data-id="farmerTab" visit-id={recordId} ></c-lead-creation-table>
+            </lightning-tab>
+            <lightning-tab label="Retailers" value="accounts" onactive={handleActive}>
+                <c-account-creation-table class="accounts-tab"  data-id="dealerTab" visit-id={recordId}></c-account-creation-table>
+            </lightning-tab>
+        </lightning-tabset>
+
+        <div class="slds-align_absolute-center" style="margin-bottom: 2rem;">
+            <lightning-button label="Cancel" variant="neutral" onclick={handleCancel}></lightning-button>
+            <lightning-button label="Add Row" variant="neutral" class="slds-m-left_small" onclick={handleAddRow}></lightning-button>
+            <lightning-button label="Save" variant="brand" class="slds-m-left_small" onclick={handleSave}></lightning-button>
+        </div>
+        
+</template>

@@ -1,0 +1,185 @@
+<template>
+    <lightning-card class="card">
+        <!-- Top Bar with Title, Address, Date -->
+        <div class="custom-padding">
+            <div class="container">
+                <div class="title">Soil Health Card</div>
+                <div class="field">
+                    <span class="label">Address:</span>
+                    <span>{address}</span>
+                </div>
+                <div class="field">
+                    <span class="label">Testing Date:</span>
+                    <span>{testingDate}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- New Two-Column Section Below -->
+        <div class="main-layout">
+            <!-- Left Column -->
+            <div class="left-column">
+                <section class="section">
+                    <h3><strong>Sample Information</strong></h3>
+                    <p><span class="label">Survey No.:</span> -</p>
+                    <p><span class="label">Plot Address:</span> {address}</p>
+                    <p><span class="label">Sampling Date:</span> {testingDate}</p>
+                </section>
+
+                <section class="section">
+                    <h3><strong>Card Issued To</strong></h3>
+                    <p><span class="label">Name:</span> {farmerName}</p>
+                    <p><span class="label">Phone:</span> {farmerPhone}</p>
+                    <p><span class="label">Address:</span> {farmerAddress}</p>
+                </section>
+
+                <section class="section">
+                    <h3><strong>Selected Crop</strong></h3>
+                    <div class="badge purple">Maize</div>
+                </section>
+
+                <section class="section">
+                    <h3><strong>Plot Size</strong></h3>
+                    <div class="badge yellow">{plotSize} Acre</div>
+                    <div class="badge yellow">Soil Type: {soilType}</div>
+                </section>
+            </div>
+
+            <!-- Right Column -->
+            <div class="right-column">
+                <h3><strong>Soil Sample Details</strong></h3>
+                <div class="sample-grid">
+                    <template if:true={conditions}>
+                        <template for:each={conditions} for:item="item">
+                            <div key={item.fieldName} class={item.cssClass}>
+                                <div class="card-header">
+                                    <img src={item.emojiUrl} alt="smile" class="smile-icon" />
+                                </div>
+                                <p><strong>{item.label}</strong></p>
+
+                                <template if:true={item.isGray}>
+                                    <p class="not-selected">NOT SELECTED</p>
+                                </template>
+
+                                <template if:false={item.isGray}>
+                                    <p><span class="label">Value:</span> {item.value}</p>
+                                    <template if:true={item.range}>
+                                        <p><span class="label">Range:</span> {item.range}</p>
+                                    </template>
+                                </template>
+                            </div>
+                        </template>
+                    </template>
+                </div>
+                <!-- Legend / Measured Scale -->
+                <div class="measured-scale-card">
+                    <h3 class="scale-title">MEASURED SCALE</h3>
+                    <div class="scale-items">
+                        <div class="scale-item">
+                            <img src={emojiMap.green} alt="green" class="scale-icon" />
+                            <span class="scale-label">MEDIUM, NEUTRAL, SUFFICIENT, ALKALINE, SLIGHTLY ACIDIC, HIGH</span>
+                        </div>
+                        <div class="scale-item">
+                            <img src={emojiMap.yellow} alt="yellow" class="scale-icon" />
+                            <span class="scale-label">MEDIUM (OC, OM)</span>
+                        </div>
+                        <div class="scale-item">
+                            <img src={emojiMap.orange} alt="orange" class="scale-icon" />
+                            <span class="scale-label">LOW, DEFICIENT</span>
+                        </div>
+                        <div class="scale-item">
+                            <img src={emojiMap.red} alt="red" class="scale-icon" />
+                            <span class="scale-label">HIGH (SULPHUR), ACIDIC, SALINE, HIGHLY ALKALINE, LOW (OC, OM)</span>
+                        </div>
+                        <div class="scale-item">
+                            <img src={emojiMap.gray} alt="gray" class="scale-icon" />
+                            <span class="scale-label">NOT SELECTED</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ✅ Desktop View (Table) -->
+                <div  class="desktop-only">
+                    <h3><strong>RECOMMENDATION</strong></h3>
+                    <table class="rec-table ">
+                        <thead>
+                            <tr>
+                                <th>CROP</th>
+                                <th>SOIL CONDITIONER / AMENDMENT</th>
+                                <th>FERTILIZER COMBINATION-1</th>
+                                <th>FERTILIZER COMBINATION-2</th>
+                                <th>FERTILIZER COMBINATION-3</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Maize</td>
+                                <td><strong>FYM / Compost / Manure</strong><br>(Tonne) - {soilConditionerValue}</td>
+                                <td>
+                                    <strong>DAP</strong> - {dap1} Kg<br />
+                                    <strong>MOP</strong> - {mop1} Kg<br />
+                                    <strong>Urea</strong> - {urea1} Kg
+                                </td>
+                                <td>
+                                    <strong>SSP</strong> - {ssp} Kg<br />
+                                    <strong>MOP</strong> - {mop2} Kg<br />
+                                    <strong>Urea</strong> - {urea2} Kg
+                                </td>
+                                <td>
+                                    <strong>TSP</strong> - {tsp} Kg<br />
+                                    <strong>MOP</strong> - {mop3} Kg<br />
+                                    <strong>Urea</strong> - {urea3} Kg
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- ✅ Mobile View (Stacked Cards) -->
+                <div class="mobile-only rec-block">
+                    <div class="rec-header">RECOMMENDATION</div>
+                    <div class="rec-row">
+                        <div class="rec-label">Crop</div>
+                        <div class="rec-value">Maize</div>
+                    </div>
+                
+                    <div class="rec-row">
+                        <div class="rec-label">Soil Conditioner / Amendment</div>
+                        <div class="rec-value">
+                            <strong>FYM / Compost / Manure</strong><br />
+                            (Tonne) - {soilConditionerValue}
+                        </div>
+                    </div>
+                
+                    <div class="rec-row">
+                        <div class="rec-label">Fertilizer Combination-1</div>
+                        <div class="rec-value">
+                            <strong>DAP</strong> - {dap1} Kg<br />
+                            <strong>MOP</strong> - {mop1} Kg<br />
+                            <strong>Urea</strong> - {urea1} Kg
+                        </div>
+                    </div>
+                
+                    <div class="rec-row">
+                        <div class="rec-label">Fertilizer Combination-2</div>
+                        <div class="rec-value">
+                            <strong>SSP</strong> - {ssp} Kg<br />
+                            <strong>MOP</strong> - {mop2} Kg<br />
+                            <strong>Urea</strong> - {urea2} Kg
+                        </div>
+                    </div>
+                
+                    <div class="rec-row">
+                        <div class="rec-label">Fertilizer Combination-3</div>
+                        <div class="rec-value">
+                            <strong>TSP</strong> - {tsp} Kg<br />
+                            <strong>MOP</strong> - {mop3} Kg<br />
+                            <strong>Urea</strong> - {urea3} Kg
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </lightning-card>
+</template>

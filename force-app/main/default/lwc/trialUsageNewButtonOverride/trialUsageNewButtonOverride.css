@@ -1,0 +1,14 @@
+.mobile-scroll-wrapper {
+    overflow-x: auto;
+}
+
+.scroll-inner {
+    display: inline-block;
+    width: 100%;
+}
+
+@media (max-width: 768px) {
+    .scroll-inner {
+        min-width: 900px; 
+    }
+}

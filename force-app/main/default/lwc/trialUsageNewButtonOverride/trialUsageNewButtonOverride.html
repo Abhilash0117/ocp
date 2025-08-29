@@ -1,0 +1,129 @@
+<template>
+<lightning-card title="New Trial Usage">
+    <div class="mobile-scroll-wrapper">
+        <div class="scroll-inner slds-p-around_medium">
+            <template if:true={isPicklistLoaded}>
+                <!-- Product Usage Section -->
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <!-- Plot 1 -->
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-dual-listbox
+                            name="plot1"
+                            label="Plot 1 Products Used"
+                            source-label="Available"
+                            selected-label="Selected"
+                            options={productOptions}
+                            value={selectedProducts}
+                            onchange={handleProductChange}>
+                        </lightning-dual-listbox>
+
+                        <template if:true={showFields}>
+                            <div class="slds-m-top_medium">
+                                <template for:each={visibleFieldList} for:item="field">
+                                    <div key={field.apiName} class="slds-m-bottom_small">
+                                        <lightning-input
+                                            label={field.label}
+                                            value={field.value}
+                                            data-id={field.apiName}
+                                            onchange={handleInputChange}>
+                                        </lightning-input>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Plot 2 -->
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-dual-listbox
+                            name="plot2"
+                            label="Plot 2 Products Used"
+                            source-label="Available"
+                            selected-label="Selected"
+                            options={productOptions}
+                            value={selectedPlot2}
+                            onchange={handlePlot2Change}>
+                        </lightning-dual-listbox>
+
+                        <template if:true={showPlot2Fields}>
+                            <div class="slds-m-top_medium">
+                                <template for:each={plot2FieldList} for:item="field">
+                                    <div key={field.apiName} class="slds-m-bottom_small">
+                                        <lightning-input
+                                            label={field.label}
+                                            value={field.value}
+                                            data-id={field.apiName}
+                                            onchange={handleInputChange}>
+                                        </lightning-input>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Parameters and Moment -->
+                <div class="slds-grid slds-wrap slds-gutters slds-m-top_large">
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-dual-listbox
+                            name="parameters"
+                            label="Parameters"
+                            source-label="Available"
+                            selected-label="Selected"
+                            options={parameterOptions}
+                            value={selectedParameters}
+                            onchange={handleParameterChange}>
+                        </lightning-dual-listbox>
+
+                        <template if:true={showParameterFields}>
+                            <div class="slds-m-top_medium">
+                                <template for:each={parameterFieldList} for:item="field">
+                                    <div key={field.apiName} class="slds-m-bottom_small">
+                                        <lightning-input
+                                            label={field.label}
+                                            value={field.value}
+                                            data-id={field.apiName}
+                                            onchange={handleInputChange}>
+                                        </lightning-input>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-combobox
+                            name="momentOfApplication"
+                            label="Moment of Application"
+                            placeholder="Select a moment"
+                            options={momentOptions}
+                            value={selectedMoment}
+                            onchange={handleMomentChange}>
+                        </lightning-combobox>
+
+                        <lightning-record-picker
+                            label="Trial"
+                            object-api-name="Trial__c"
+                            value={trialId}
+                            placeholder="Search Trials"
+                            onchange={handleTrialChange}
+                            disabled={isTrialAutoPopulated}>
+                        </lightning-record-picker>
+
+
+                    </div>
+                </div>
+            </template>
+
+            <div class="slds-modal__footer slds-grid slds-grid_align-center slds-p-around_medium">
+                <lightning-button label="Cancel" onclick={handleCancelClick} class="slds-m-right_small"></lightning-button>
+                <lightning-button label="Save" onclick={handleSaveClick} variant="brand"></lightning-button>
+            </div>
+
+            <template if:false={isPicklistLoaded}>
+                <lightning-spinner alternative-text="Loading..."></lightning-spinner>
+            </template>
+        </div>
+    </div>
+</lightning-card>
+</template>

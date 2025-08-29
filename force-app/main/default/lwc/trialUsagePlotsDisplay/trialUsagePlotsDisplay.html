@@ -1,0 +1,90 @@
+<template>
+    <lightning-card title="Trial Usages and Their Applications">
+        <template if:true={trialUsages}>
+            <!-- Horizontal scroll container -->
+            <div class="trial-usage-scroll slds-p-around_medium">
+                <template for:each={trialUsages} for:item="trial">
+                    <div key={trial.treatmentId} class="trial-usage-card slds-box slds-m-right_xx-small slds-m-bottom_xx-small">
+                       <!-- <h3 class="slds-text-heading_small slds-m-bottom_small">
+                           <b> {trial.treatmentName} </b>
+                        </h3> -->
+
+                    <h3 class="slds-text-heading_small slds-m-bottom_small">
+                        <a href={trial.link} target="_blank" class="slds-text-link">
+                            <b>{trial.treatmentName} -  ({trial.recordDate})</b>
+                        </a>
+                    </h3>
+
+                        
+                        <!-- Fertilizer Applications -->
+                        <div class="slds-m-bottom_medium">
+                            <p class="slds-text-title_caps slds-m-bottom_x-small slds-text-font_weight_bold"><b>Plot Fertilizer Applications</b></p>
+                            <template if:true={trial.hasFertilizers}>
+                                <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered slds-scrollable_x">
+                                    <thead>
+                                        <tr>
+                                            <th>Plot Name</th>
+                                            <th>Fertilizer</th>
+                                            <th>Type</th>
+                                            <th>Application Rate</th>
+                                            <th>Application UOM</th>
+                                            <th>MRP</th>
+                                            <th>MRP UOM</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={trial.fertilizerApplications} for:item="fert">
+                                            <tr key={fert.Id}>
+                                                <td>{fert.Plot_Treatment__r.Name}</td>
+                                                <td>{fert.Fertilizer__r.Name}</td>
+                                                <td>{fert.Fertilizer__r.Type__c}</td>
+                                                <td>{fert.Application_Rate__c}</td>
+                                                <td>{fert.Application_UOM__c}</td>
+                                                <td>{fert.MRP_Quantity__c}</td>
+                                                 <td>{fert.MRP_UOM__c}</td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </template>
+                            <template if:false={trial.hasFertilizers}>
+                                <p class="slds-text-color_weak"><i>No Fertilizer Applications.</i></p>
+                            </template>
+                        </div>
+
+                        <!-- Parameter Applications -->
+                        <div>
+                            <p class="slds-text-title_caps slds-m-bottom_x-small slds-text-font_weight_bold"><b>Plot Parameter Applications</b></p>
+                            <template if:true={trial.hasParameters}>
+                                <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered slds-scrollable_x">
+                                    <thead>
+                                        <tr>
+                                            <th>Plot Name</th>
+                                            <th>Parameter</th>
+                                            <th>Rate</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={trial.parameterApplications} for:item="param">
+                                            <tr key={param.Id}>
+                                                <td>{param.Plot_Treatment__r.Name}</td>
+                                                <td>{param.Parameter__r.Name}</td>
+                                                <td>{param.Application_Rate__c}</td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </template>
+                            <template if:false={trial.hasParameters}>
+                                <p class="slds-text-color_weak"><i>No Parameter Applications.</i></p>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </template>
+        <template if:false={trialUsages}>
+            <p class="slds-text-color_weak slds-p-around_medium">No Trial Usage data available.</p>
+        </template>
+    </lightning-card>
+</template>

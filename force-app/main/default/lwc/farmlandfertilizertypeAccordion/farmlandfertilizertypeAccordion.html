@@ -1,0 +1,159 @@
+<template>
+<lightning-quick-action-panel header="Add/Edit Fertilizer Usages">
+
+    <template if:true={showSeasonSelection}>
+        <div class="slds-grid slds-grid_vertical-align-center slds-grid_align-center" style="min-height: 400px;">
+            <div class="slds-theme_default slds-p-around_large" style="max-width: 500px; width: 100%;">
+                <h2 class="slds-text-heading_medium slds-m-bottom_medium">Select Season/Crops</h2>
+
+                <lightning-combobox
+                    label="Season"
+                    name="season"
+                    placeholder="Select Season/Crops"
+                    value={selectedSeasonComboboxValue}
+                    options={seasonOptions}
+                    onchange={handleSeasonChange}
+                    class="slds-m-bottom_medium">
+                </lightning-combobox>
+
+                <div slot="footer" class="slds-align_absolute-center slds-grid">
+                    <lightning-button
+                        class="slds-m-right_small"
+                        label="Cancel"
+                        variant="neutral"
+                        onclick={handleCancel}>
+                    </lightning-button>
+
+                    <lightning-button
+                        variant="brand"
+                        label="Next"
+                        onclick={handleSeasonNext}>
+                    </lightning-button>
+                    
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template if:false={showSeasonSelection}>
+        <div class="page-wrapper">
+            <!-- Loading State - Show spinner when isLoading is true -->
+            <template if:true={isLoading}>
+                <div class="slds-align_absolute-center" style="height: 300px;">
+                    <lightning-spinner alternative-text="Loading..." size="large"></lightning-spinner>
+                </div>
+            </template>
+
+
+            <template if:false={isLoading}>
+                <div class="page-wrapper">
+                    <!-- Error State -->
+                    <template if:true={hasError}>
+                        <div class="slds-p-around_large slds-text-align_center">
+                            <lightning-icon icon-name="utility:error" size="large"></lightning-icon>
+                            <h2 class="slds-text-heading_medium slds-m-top_medium">
+                                {errorMessage}
+                            </h2>
+                        </div>
+                    </template>
+                    <!-- Normal State -->
+                    <template if:false={hasError}>
+                        <div class="content" onscroll={handleScroll}>
+                            <template if:true={isLoading}>
+                                <lightning-spinner alternative-text="Loading..."></lightning-spinner>
+                            </template>
+
+                            <template if:false={isLoading}>
+                                <div class="accordion-container">
+                                    <lightning-accordion allow-multiple-sections-open active-section-name={activeSections}>
+
+                                        <!-- Primary Fertilizer -->
+                                        <template if:true={groupedFertilizers.Primary}>
+                                            <lightning-accordion-section name="Primary Fertilizer" label="Primary Fertilizer">
+                                                <template if:true={groupedFertilizers.Primary.length}>
+                                                <c-farmland-fertilizer-table-viewer
+                                                        records={groupedFertilizers.Primary}
+                                                        onfieldchange={handleFieldChange}
+                                                        onshowerror={handleShowError}>
+                                                    </c-farmland-fertilizer-table-viewer>
+
+                                                </template>
+                                                <template if:false={groupedFertilizers.Primary.length}>
+                                                    <p class="no-record-message">
+                                                        No fertilizer records are available for this type.
+                                                    </p>
+                                                </template>
+                                            </lightning-accordion-section>
+                                        </template>
+
+                                        <!-- Secondary/Micronutrients -->
+                                        <template if:true={groupedFertilizers.Secondary}>
+                                            <lightning-accordion-section name="Secondary/Micronutrients" label="Secondary/Micronutrients">
+                                                <template if:true={groupedFertilizers.Secondary.length}>
+                                                    <c-farmlandfertilizer-table
+                                                        records={groupedFertilizers.Secondary}
+                                                        onfieldchange={handleFieldChange1}
+                                                            section-type="Secondary/Micronutrients"
+                                                        onshowerror={handleShowError}>
+                                                    </c-farmlandfertilizer-table>
+                                                </template>
+                                                <template if:false={groupedFertilizers.Secondary.length}>
+                                                    <p class="no-record-message">
+                                                        No fertilizer records are available for this type.
+                                                    </p>
+                                                </template>
+                                            </lightning-accordion-section>
+                                        </template>
+
+                                        <!-- Nano Fertilizer -->
+                                        <template if:true={groupedFertilizers.Nano}>
+                                            <lightning-accordion-section name="Nano Fertilizer" label="Nano Fertilizer">
+                                                <template if:true={groupedFertilizers.Nano.length}>
+                                                    <c-farmlandfertilizer-table
+                                                        records={groupedFertilizers.Nano}
+                                                        onfieldchange={handleFieldChange1}
+                                                        section-type="Nano Fertilizer"
+                                                        onshowerror={handleShowError}>
+                                                    </c-farmlandfertilizer-table>
+                                                </template>
+                                                <template if:false={groupedFertilizers.Nano.length}>
+                                                    <p class="no-record-message">
+                                                        No fertilizer records are available for this type.
+                                                    </p>
+                                                </template>
+                                            </lightning-accordion-section>
+                                        </template>
+
+                                        <!-- Other Fertilizers Section -->
+                                            <lightning-accordion-section name="OtherFertilizers" label="Other Fertilizers">           
+                                                <c-farmland-other-fertilizer-table-viewer>
+                                                </c-farmland-other-fertilizer-table-viewer>        
+                                            </lightning-accordion-section>
+                                    
+                                    </lightning-accordion>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <!-- Footer Buttons -->
+            <div slot="footer" class="slds-align_absolute-center slds-grid">
+                <lightning-button
+                    class="slds-m-right_small"
+                    label="Cancel"
+                    variant="neutral"
+                    onclick={handleCancel}>
+                </lightning-button>
+
+                <lightning-button
+                    label="Submit"
+                    variant="brand"
+                    onclick={handleSubmit}>
+                </lightning-button>
+            </div>
+        </div>
+    </template>
+</lightning-quick-action-panel>
+</template>

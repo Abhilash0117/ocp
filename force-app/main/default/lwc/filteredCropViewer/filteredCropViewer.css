@@ -1,0 +1,59 @@
+/* 🔹 Suggestion dropdown styling */
+.suggestion-item {
+    padding: 5px;
+    cursor: pointer;
+}
+
+.suggestion-item:hover {
+    background-color: #f3f3f3;
+    color: #1a1a1a;
+}
+
+.suggestion-list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    background: white;
+    border: 1px solid #ccc;
+    max-height: 150px;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.suggestion-list::-webkit-scrollbar {
+    width: 0px;
+    background: transparent;
+}
+
+/* 🔹 Modal width for all screens */
+.custom-modal-width .slds-modal__container {
+    max-width: 90vw;
+    width: 90vw;
+}
+
+/* ✅ Main fix: force table to be scrollable horizontally */
+.datatable-container {
+    overflow-x: auto;
+    width: 100%;
+}
+
+/* Force table to not shrink */
+.datatable-container lightning-datatable {
+    min-width: 1000px; /* Increase depending on columns */
+    display: block;
+}
+
+/* 🔹 Optional: Responsive full-screen modal on very small screens */
+@media only screen and (max-width: 480px) {
+    .custom-modal-width .slds-modal__container {
+        max-width: 100vw;
+        width: 85vw;
+        height: 100vh;
+    }
+
+    .datatable-container lightning-datatable {
+        min-width: 1200px;
+    }
+}

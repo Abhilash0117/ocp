@@ -1,0 +1,12 @@
+<template>
+    <!-- If no Day Visit Plan: show Check-In Component -->
+    <template if:true={showCheckInComponent}>
+        <c-check-in-day-visit-plan oncheckinsuccess={handleCheckInSuccess}></c-check-in-day-visit-plan>
+
+    </template>
+
+    <!-- Default View: Visit Creation -->
+    <template if:false={showCheckInComponent}>
+        <lightning-spinner if:true={isLoading} alternative-text="Processing..."></lightning-spinner>
+    </template>
+</template>

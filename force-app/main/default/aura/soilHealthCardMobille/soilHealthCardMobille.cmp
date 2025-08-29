@@ -1,0 +1,4 @@
+<aura:component implements="force:appHostable,force:lightningQuickAction,flexipage:availableForAllPageTypes,force:lightningQuickActionwithoutheader" access="global">
+    <aura:attribute name="recordId" type="Id" />
+     <c:soilHealthCard recordId="{!v.recordId}" onclose="{!c.handleCloseModal}"/>
+</aura:component>

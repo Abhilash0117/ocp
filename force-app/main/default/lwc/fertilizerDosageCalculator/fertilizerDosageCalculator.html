@@ -1,0 +1,113 @@
+<template>
+    <div class="wrapper">
+
+        <!-- Header Bar -->
+        <div class="header">
+            <h1><b>Fertiliser Dosage Calculator</b></h1>
+        </div>
+
+        <!-- Instruction -->
+        <div class="section">
+            <p class="subheading">Enter Nutrient Requirement (kg/ha) or (kg/acre)</p>
+
+            <!-- Row: Nitrogen -->
+            <div class="slds-grid slds-gutters">
+                <lightning-input class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3" label="Nitrogen (N)"
+                    value={nitrogen} onchange={handleInputChange} type="number" data-id="nitrogen"></lightning-input>
+                <lightning-input class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3" label="Fertilizer"
+                    value="Urea" disabled></lightning-input>
+                <lightning-input class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3" label="Nutrient Supplied"
+                    value={nitrogenNutrientSupplied} data-id="nitrogenNutrientSupplied" read-only></lightning-input>
+            </div>
+
+            <!-- Row: Potassium -->
+            <div class="slds-grid slds-gutters">
+                <lightning-input class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3" label="Phosphorus (P₂O₅)"
+                    value={phosphorus} type="number" onchange={handleInputChange} data-id="phosphorus">
+                </lightning-input>
+                <lightning-combobox class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3" label="Fertilizer"
+                    value={selectedFertilizer} options={fertilizerOptions} onchange={handleInputChange}
+                    data-id="selectedFertilizer"></lightning-combobox>
+                <lightning-input class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3" label="Nutrient Supplied"
+                    value={phosphorusNutrientSupplied} data-id="phosphorusNutrientSupplied" read-only></lightning-input>
+
+            </div>
+            <!-- Row: Phosphorus -->
+            <div class="slds-grid slds-gutters">
+                <lightning-input class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3" label="Potassium (K₂O)"
+                    value={potassium} type="number" onchange={handleInputChange} data-id="potassium"></lightning-input>
+                <lightning-input class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3" label="Fertilizer"
+                    value="MOP" disabled>
+                </lightning-input>
+                <lightning-input class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3" label="Nutrient Supplied"
+                    value={potassiumNutrientSupplied} data-id="potassiumNutrientSupplied" read-only></lightning-input>
+            </div>
+
+
+        </div>
+
+        <!-- Result Section -->
+        <template if:true={showResults}>
+            <div class="result-section">
+                <h2 class="results-heading">Results</h2>
+
+                <!-- Nitrogen Row -->
+                <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_small">
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4 element-label">Urea</div>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_3-of-4 fields">
+                        <!-- <div class="slds-size_1-of-4"></div>  -->
+                        <lightning-input class="slds-size_1-of-1 slds-medium-size_1-of-2"
+                            label="Fertilizer Needed (kg/ha)" value={nitrogenHectar} read-only></lightning-input>
+                        <lightning-input class="slds-size_1-of-1 slds-medium-size_1-of-2"
+                            label="Fertilizer Needed (kg/acre)" value={nitrogenKgAcre} read-only></lightning-input>
+                        <!-- <lightning-input class="slds-size_1-of-1 slds-medium-size_1-of-3" label="Fertilizer Bags" value={nitrogenBags}  read-only></lightning-input> -->
+                    </div>
+                </div>
+                <!-- Phosphorus Row -->
+                <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_small">
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4 element-label">{selectedFertilizer}
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_3-of-4 fields">
+                        <!-- <div class="slds-size_1-of-4"></div>  -->
+                        <lightning-input class="slds-size_1-of-1 slds-medium-size_1-of-2"
+                            label="Fertilizer Needed (kg/ha)" value={phosphorusHectar} read-only></lightning-input>
+                        <lightning-input class="slds-size_1-of-1 slds-medium-size_1-of-2"
+                            label="Fertilizer Needed (kg/acre)" value={phosphorusKgAcre} read-only></lightning-input>
+                        <!-- <lightning-input class="slds-size_1-of-1 slds-medium-size_1-of-3" label="Fertilizer Bags" value={phosphorusBags}  read-only></lightning-input> -->
+                    </div>
+                </div>
+
+
+                <!-- Potassium Row -->
+                <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_small">
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4 element-label">MOP</div>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_3-of-4 fields">
+                        <!-- <div class="slds-size_1-of-4"></div>  -->
+                        <lightning-input class="slds-size_1-of-1 slds-medium-size_1-of-2"
+                            label="Fertilizer Needed (kg/ha)" value={potassiumHectar} read-only></lightning-input>
+                        <lightning-input class="slds-size_1-of-1 slds-medium-size_1-of-2"
+                            label="Fertilizer Needed (kg/acre)" value={potassiumKgAcre} read-only></lightning-input>
+                        <!-- <lightning-input class="slds-size_1-of-1 slds-medium-size_1-of-3" label="Fertilizer Bags" value={potassiumBags}  read-only></lightning-input> -->
+                    </div>
+                </div>
+
+
+
+            </div>
+        </template>
+        <!-- Footer Buttons -->
+        
+            <div class="button-row">
+            <!-- <lightning-button variant="neutral" label="Close" onclick={handleClose} class="button" hidden={hideCloseButton></lightning-button> -->
+         <lightning-button 
+            variant="neutral" 
+            label="Close" 
+            onclick={handleClose} 
+            class="button" 
+            hidden={hideCloseButton}>
+        </lightning-button>    
+        
+        </div>
+
+    </div>
+</template>

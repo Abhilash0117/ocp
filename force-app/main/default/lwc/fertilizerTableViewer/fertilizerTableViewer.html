@@ -1,0 +1,176 @@
+<template>
+<div class="slds-m-around_xsmall eco-friendly-container">
+    <template if:true={paginatedRecords}>
+        <div class="table-scroll-container">
+            <div class="table-wrapper">
+                <table class="slds-table slds-table_bordered slds-table_cell-buffer responsive-table">
+                    <thead>
+                        <tr class="slds-text-title_caps">
+                            <th class="sticky-column serial-number">S.No</th>
+                            <th class="sticky-column fertilizer-name">Fertilizer Name</th>
+                            <th>Consumption (Qty & UOM)</th>
+                            <th>MRP (Qty & UOM)</th>
+                            <th>Margin (Qty & UOM)</th>
+                            <th>Annual Vol</th>
+                            <th>Annual Traded UOM</th>
+                            <th>Current Stock</th>
+                            <th>Current Stock UOM</th>
+                            <th>Feedback</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={paginatedRecords} for:item="item">
+                            <tr key={item.Id} class="data-row">
+                                <td class="sticky-column serial-number" data-label="S.No">
+                                    {item.serialNumber}
+                                </td>
+                                <td class="sticky-column fertilizer-name" data-label="Fertilizer Name">
+                                    {item.Name}
+                                </td>
+                                <td data-label="Consumption">
+                                    <div class="input-group">
+                                    <lightning-input
+                                        type="number"
+                                        value={item.consumptionQty}
+                                        data-id={item.Id}
+                                        data-field="Consumption_Quantity__c"
+                                        formatter="integer"
+                                        onchange={handleQuantityChange}
+                                        class="quantity-input"
+                                        >
+                                    </lightning-input>
+                                    <lightning-select
+                                        value={item.consumptionUOM}
+                                        options={consumptionUOMOptions}
+                                        data-id={item.Id}
+                                        data-field="Consumption_UOM__c"
+                                        onchange={handleUOMChange}
+                                        class="uom-select">
+                                    </lightning-select>
+                                    </div>
+                                </td>
+                    <td data-label="MRP">
+                        <div class="input-group">
+                            <lightning-input
+                                type="number"
+                                value={item.mrpQty}
+                                data-id={item.Id}
+                                data-field="MRP_Quantity__c"
+                                formatter="integer"
+                                onchange={handleQuantityChange}
+                                class="quantity-input">
+                            </lightning-input>
+                            <lightning-select
+                                value={item.mrpUOM}
+                                options={mrpUOMOptions}
+                                data-id={item.Id}
+                                data-field="MRP_UOM__c"
+                                onchange={handleUOMChange}
+                                class="uom-select" placeholder="--Select UOM--">
+                            </lightning-select>
+                        </div>
+                    </td>
+                <td data-label="Margin">
+                <div class="input-group">
+                    <lightning-input
+                        type="number"
+                        value={item.marginQty}
+                        data-id={item.Id}
+                        data-field="Dealer_Margin_Quantity__c"
+                        formatter="integer"
+                        onchange={handleQuantityChange}
+                        class="quantity-input">
+                    </lightning-input>
+                    <lightning-select
+                        value={item.marginUOM}
+                        options={marginUOMOptions}
+                        data-id={item.Id}
+                        data-field="Margin_UOM__c"
+                        onchange={handleUOMChange}
+                        class="uom-select" placeholder="--Select UOM--">
+                    </lightning-select>
+                </div>
+            </td>
+            <td data-label="Annual Vol (Kg)">
+                <lightning-input
+                    type="number"
+                    value={item.annualVol}
+                    data-id={item.Id}
+                    data-field="Annual_Traded_Vol_Kg_Quantity__c"
+                    formatter="integer"
+                    onchange={handleQuantityChange}
+                    class="full-width-input">
+                </lightning-input>
+            </td>
+             <td>
+                <lightning-select value={item.annualTradedUOM} options={annualTradedUomOptions} data-id={item.Id} data-field="Annual_Traded_UOM__c"
+                    onchange={handleUOMChange} class="uom-select" placeholder="--Select UOM--">
+                </lightning-select>
+            </td>
+
+            <td data-label="Current Stock">
+                <lightning-input
+                    type="number"
+                    value={item.currentStock}
+                    data-id={item.Id}
+                    data-field="Current_Stock__c"
+                    formatter="currency"
+                    currency-code="USD"
+                    onchange={handleQuantityChange}
+                    class="full-width-input">
+                </lightning-input>
+            </td>
+
+            <td>
+                <lightning-select 
+                value={item.currentStockUom}
+                options={annualTradedUomOptions} 
+                data-id={item.Id}
+                data-field="currentStockUom"
+                onchange={handleUOMChange}
+                class="uom-select"
+                placeholder="--Select UOM--">
+                </lightning-select>
+            </td>
+
+            <td data-label="Feedback">
+                <lightning-input
+                    type="text"
+                    value={item.feedback}
+                    data-id={item.Id}
+                    data-field="Feedback__c"
+                    onchange={handleFeedbackChange}
+                    class="full-width-input">
+                </lightning-input>
+            </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="slds-m-top_xsmall slds-align_absolute-center pagination">
+            <lightning-button
+                label="Previous"
+                onclick={handlePrevious}
+                disabled={isFirstPage}
+                variant="neutral">
+            </lightning-button>
+            <span class="slds-m-horizontal_small page-info">
+                Page {currentPage} of {totalPages}
+            </span>
+            <lightning-button
+                label="Next"
+                onclick={handleNext}
+                disabled={isLastPage}
+                variant="neutral">
+            </lightning-button>
+        </div>
+    </template>
+    <template if:false={paginatedRecords}>
+        <div class="slds-align_absolute-center">No records to display</div>
+    </template>
+</div>
+</template>

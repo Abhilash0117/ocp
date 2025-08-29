@@ -1,0 +1,163 @@
+<template>
+  <div class="slds-p-around_medium">
+    <div class="scroll-container">
+      <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+        <thead>
+          <tr>
+            <th><span class="required"> </span>Name</th>
+            <th><span class="required"> </span>Phone</th>
+            <th><span class="required"> </span>District</th>
+            <th><span class="required"> </span>Billing Country</th>
+            <th><span class="required"> </span>Billing Street</th>
+            <th><span class="required"> </span>City</th>
+            <th><span class="required"> </span>Postal Code</th>
+            <th><span class="required"> </span>Billing State/Province</th>
+            <th><span class="required"> </span>Farmer's Average Landholding Area</th>
+            <th><span class="required"> </span>Market</th>
+            <th><span class="required"> </span>No Of Retailers Connect</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template for:each={accountRows} for:item="row" for:index="index">
+            <tr key={row.key}>
+              
+              <td>
+                <div style="min-width: 70px">
+                  <lightning-input class="wide-input" value={row.name} data-index={index} data-field="name" onchange={handleChange}></lightning-input>
+                </div>
+              </td>
+
+              
+              <td>
+                <div style="min-width: 70px">
+                  <lightning-input
+                    type="tel"
+                    pattern="[0-9]{10}"
+                    maxlength="10"
+                    message-when-pattern-mismatch="Enter exactly 10 digits"
+                    class="wide-input"
+                    value={row.phone}
+                    data-index={index}
+                    data-field="phone"
+                    onchange={handleChange}
+                    onkeypress={allowOnlyDigits}>
+                  </lightning-input>
+                </div>
+              </td>
+
+              
+              <td>
+                <div style="min-width: 70px">
+                  <lightning-combobox
+                      name="district"
+                      data-index={index}
+                      data-field="district"
+                      label=""
+                      value={row.district}
+                      options={districtOptions}
+                      onchange={handleChange}
+                      placeholder="Select District"
+                      dropdown-alignment="auto"
+                  ></lightning-combobox>
+                </div>
+              </td>
+
+              
+              <td>
+                <lightning-input value="India"  class="wide-input"></lightning-input>
+              </td>
+
+              
+              <td>
+                <lightning-input class="wide-input" value={row.billingStreet} data-index={index} data-field="billingStreet" onchange={handleChange}></lightning-input>
+              </td>
+
+              
+              <td>
+                <lightning-combobox
+                  value={row.city}
+                  data-index={index}
+                  data-field="city"
+                  placeholder="Select City"
+                  options={cityOptions}
+                  class="wide-input"
+                  dropdown-alignment="auto"
+                  onchange={handleChange}>
+                </lightning-combobox>
+              </td>
+
+              
+              <td>
+                <lightning-input
+                  type="text"
+                  pattern="[0-9]*"
+                  class="wide-input"
+                  value={row.postalCode}
+                  data-index={index}
+                  data-field="postalCode"
+                  onchange={handleChange}>
+                </lightning-input>
+              </td>
+
+              
+              <td>
+                <lightning-combobox
+                  value={row.state}
+                  data-index={index}
+                  data-field="state"
+                  placeholder="Select State"
+                  options={stateOptions}
+                  class="wide-input"
+                  dropdown-alignment="auto"
+                  onchange={handleChange}>
+                </lightning-combobox>
+              </td>
+
+              
+              <td>
+                <lightning-combobox
+                  value={row.landholding}
+                  data-index={index}
+                  data-field="landholding"
+                  placeholder="Select"
+                  options={landholdingOptions}
+                  dropdown-alignment="auto"
+                  style="min-width: 160px;"
+                  onchange={handleChange}>
+                </lightning-combobox>
+              </td>
+
+              
+              <td>
+                <div style="min-width: 70px">
+                  <lightning-input class="wide-input" value={row.market} data-index={index} data-field="market" onchange={handleChange}></lightning-input>
+                </div>
+              </td>
+
+              
+              <td>
+                <lightning-input
+                  type="number"
+                  min="0"
+                  class="wide-input"
+                  value={row.retailers}
+                  data-index={index}
+                  data-field="retailers"
+                  onchange={handleChange}>
+                </lightning-input>
+              </td>
+
+              
+              <td>
+                <div style="margin-top: 17px;">
+                  <lightning-button-icon icon-name="utility:delete" alternative-text="Delete" title="Delete" data-index={index} onclick={handleDeleteRow}></lightning-button-icon>
+                </div>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</template>

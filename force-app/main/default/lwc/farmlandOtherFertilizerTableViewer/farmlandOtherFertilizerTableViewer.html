@@ -1,0 +1,205 @@
+<template>
+
+     <div class="slds-scrollable_x scroll-wrapper">
+    <table class="slds-table slds-table_cell-buffer slds-table_bordered custom-bordered-table slds-scrollable_x">
+        <thead>
+            <tr class="slds-text-title_caps">
+                <th style="width: 60px;background-color: #4caf50; color: white;">S.No</th>
+                <th style="width: 200px;background-color: #4caf50; color: white;">Fertilizer Type</th>
+                <th style="width: 200px;background-color: #4caf50; color: white;">Fertilizer Name</th>
+                <th style="width: 250px;background-color: #4caf50; color: white;">Consumption (Qty & UOM)</th>
+                <th style="width: 300px;background-color: #4caf50; color: white;">MRP (Qty & UOM)</th>
+                
+                <template if:true={isAccountPage}>
+                <th style="width: 300px;background-color: #4caf50; color: white;">Margin (Qty & UOM)</th>
+                <th style="width: 300px;background-color: #4caf50; color: white;">Annual Vol</th>
+                <th style="width: 300px;background-color: #4caf50; color: white;">Annual Traded UOM</th>
+                <th style="width: 300px;background-color: #4caf50; color: white;">Current Stock</th>
+                <th style="width: 300px;background-color: #4caf50; color: white;">Current Stock UOM</th>
+                </template>
+
+                <th style="width: 250px;background-color: #4caf50; color: white;">Feedback</th>
+                <!-- <th style="width: 250px;background-color: #4caf50; color: white;">Annual Traded UOM</th> -->
+            </tr>
+        </thead>
+        <tbody>
+            <template for:each={rows} for:item="row" for:index="index">
+                <tr key={row.id} class="data-row">
+                    <td>{row.serialNumber}</td>
+                    <td style="vertical-align: middle;" class="centered-cell">     
+                        <lightning-combobox
+                            value={row.fertilizerType}
+                            options={fertilizerTypeOptions}
+                            data-id={row.id}
+                            data-field="fertilizerType"
+                            placeholder="Select Type"
+                            onchange={handleChange}>
+                        </lightning-combobox>
+
+                    </td>
+                    
+                    <td>
+                        <lightning-input
+                            type="text"
+                            value={row.fertilizerName}
+                            data-id={row.id}
+                            onchange={handleChange}
+                            data-field="fertilizerName"
+                           >
+                        </lightning-input>
+                    </td>
+
+                    <td>
+                        <div class="input-group">
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input
+                                    type="number"
+                                    value={row.consumptionQty}
+                                    data-id={row.id}
+                                    data-field="consumptionQty"
+                                    onchange={handleChange}
+                                    class="quantity-input">
+                                </lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-select
+                                    value={row.consumptionUOM}
+                                    options={uomOptions}
+                                    data-id={row.id}
+                                    data-field="consumptionUOM"
+                                    placeholder="Select a Value"
+                                    onchange={handleChange}
+                                    class="uom-select">
+                                </lightning-select>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>
+                        <div class="input-group">
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input
+                                    type="number"
+                                    value={row.mrpQty}
+                                    data-id={row.id}
+                                    data-field="mrpQty"
+                                    onchange={handleChange}
+                                    class="quantity-input">
+                                </lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-select
+                                    value={row.mrpUOM}
+                                    options={mrpUomOptions}
+                                    data-id={row.id}
+                                    data-field="mrpUOM"
+                                    onchange={handleChange}
+                                    placeholder="Select a Value"
+                                    class="uom-select">
+                                </lightning-select>
+                            </div>
+                        </div>
+                    </td>
+
+                    <template if:true={isAccountPage}>
+                    <td data-label="Margin">
+                                <div class="input-group">
+                                    <lightning-input
+                                        type="number"
+                                        value={row.marginQty}
+                                        data-id={row.id}
+                                        data-field="marginQty"
+                                        formatter="integer"
+                                        onchange={handleChange}
+                                        class="quantity-input">
+                                    </lightning-input>
+                                    <lightning-select
+                                        value={row.marginUOM}
+                                        options={marginUOMOptions}
+                                        data-id={row.id}
+                                        data-field="marginUOM"
+                                        onchange={handleChange}
+                                        class="uom-select" placeholder="--Select UOM--">
+                                    </lightning-select>
+                                </div>
+                            </td>
+
+                            <td data-label="Annual Vol (Kg)">
+                                <lightning-input
+                                    type="number"
+                                    value={row.annualVol}
+                                    data-id={row.id}
+                                    data-field="annualVol"
+                                    formatter="integer"
+                                    onchange={handleChange}
+                                    class="full-width-input">
+                                </lightning-input>
+                            </td>
+                            <td>
+                                <lightning-select value={row.annualTradedUOM} options={annualTradedUomOptions} data-id={row.id} data-field="annualTradedUOM"
+                                    onchange={handleChange} class="uom-select" placeholder="--Select UOM--">
+                                </lightning-select>
+                            </td>
+
+                            <td data-label="Current Stock">
+                                <lightning-input
+                                    type="number"
+                                    value={row.currentStock}
+                                    data-id={row.id}
+                                    data-field="currentStock"
+                                    formatter="currency"
+                                    currency-code="USD"
+                                    onchange={handleChange}
+                                    class="full-width-input">
+                                </lightning-input>
+                            </td>
+
+                             <td>
+                                <lightning-select
+                                value={row.currentStockUOM}
+                                options={currentStockUomOptions}
+                                data-id={row.id}
+                                 data-field="currentStockUOM"
+                                onchange={handleChange}
+                                class="uom-select" 
+                                placeholder="--Select UOM--">
+                                </lightning-select>
+                            </td>
+
+                    </template>
+                    
+                    <td>
+                        <lightning-input
+                            type="text"
+                            value={row.feedback}
+                            data-id={row.id}
+                            data-field="feedback"
+                            onchange={handleChange}
+                            class="full-width-input">
+                        </lightning-input>
+                    </td>
+                </tr>
+            </template>
+        </tbody>
+    </table>
+    </div>
+    <div class="slds-m-top_medium slds-text-align_right">
+        <lightning-button 
+            label="Add Row" 
+            title="Add Row"
+            onclick={handleAddRow}
+            icon-name="utility:add"
+            variant="brand">
+        </lightning-button>
+
+        <lightning-button 
+            label="Delete Row" 
+            title="Delete Row"
+            onclick={handleDeleteRow}
+            icon-name="utility:delete"
+            class="slds-m-left_small"
+            variant="destructive">
+        </lightning-button>
+    </div>
+
+</template>

@@ -1,0 +1,86 @@
+.search-box {
+  max-width: 200px;
+}
+.search-box lightning-input {
+  padding-left: 1.5rem; 
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 100vw;
+  background-color: rgba(255, 255, 255, 0.7);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.spinner-box {
+  width: 150px;
+  height: 150px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.leo-border-1, .leo-border-2 {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border: 3px solid #1b5299;
+  border-radius: 50%;
+  animation: spin 1.5s linear infinite;
+}
+
+.leo-border-2 {
+  border-color: #26c6da;
+  animation-direction: reverse;
+}
+
+.leo-core-1, .leo-core-2 {
+  width: 30%;
+  height: 30%;
+  background-color: #1b5299;
+  border-radius: 50%;
+  position: absolute;
+  top: 35%;
+  left: 35%;
+}
+
+.spinner-text {
+  margin-top: 1rem;
+  font-size: 1.2rem;
+  color: #333;
+  font-weight: 500;
+}
+
+.datatable-container {
+    overflow-x: auto;
+    width: 100%;
+}
+
+/* Force table to not shrink */
+.datatable-container lightning-datatable {
+    min-width: 1000px; /* Increase depending on columns */
+    display: block;
+}
+
+/* Keyframes */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 🔹 Optional: Responsive full-screen modal on very small screens */
+@media only screen and (max-width: 480px) {
+ 
+
+    .datatable-container lightning-datatable {
+        min-width: 1200px;
+    }
+}
