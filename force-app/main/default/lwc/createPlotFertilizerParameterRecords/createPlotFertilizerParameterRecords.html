@@ -21,8 +21,8 @@
                             <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered">
                                 <thead>
                                     <tr>
-                                        <th></th>
-                                        <th>Fertilizer Name</th>
+                                        <th class="sticky-checkbox"></th>
+                                        <th class="sticky-name">Fertilizer Name</th>
                                         <th>Type</th>
                                         <th>Application Rate</th>
                                         <th>Application UOM</th>
@@ -33,7 +33,7 @@
                                 <tbody>
                                     <template for:each={plot.fertilizers} for:item="fert">
                                         <tr key={fert.Id}>
-                                            <td>
+                                            <td class="sticky-checkbox">
                                                 <lightning-input
                                                     type="checkbox"
                                                     data-plot-id={plot.Id}
@@ -43,7 +43,7 @@
                                                     checked={fert.selected}>
                                                 </lightning-input>
                                             </td>
-                                            <td>{fert.Name}</td>
+                                            <td class="sticky-name">{fert.Name}</td>
                                             <td>{fert.Type__c}</td>
                                             <td>
                                                 <lightning-input type="number" value={fert.rate}

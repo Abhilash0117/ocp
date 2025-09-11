@@ -6,6 +6,7 @@
 .table-scroll-wrapper {
     overflow-x: auto;
     width: 100%;
+    position: relative;
 }
 
 .table-scroll-wrapper table,
@@ -33,7 +34,6 @@
     white-space: nowrap;
 }
 
-
 .forceCardPadding, .slds-card {
     overflow: visible !important;
 }
@@ -53,71 +53,58 @@
     overflow-y: auto;
 }
 
-.table-scroll-wrapper table th:first-child,
-.table-scroll-wrapper table td:first-child,
-.slds-scrollable_x table th:first-child,
-.slds-scrollable_x table td:first-child {
+/* Sticky column styles */
+.sticky-checkbox {
     position: sticky;
     left: 0;
-    z-index: 3; 
+    z-index: 100;
     background: #fff;
-    min-width: 50px;   
+    min-width: 50px;
     max-width: 50px;
     width: 50px;
     text-align: center;
 }
-.table-scroll-wrapper table th:nth-child(2),
-.table-scroll-wrapper table td:nth-child(2),
-.slds-scrollable_x table th:nth-child(2),
-.slds-scrollable_x table td:nth-child(2) {
+
+.sticky-name {
     position: sticky;
     left: 50px;
-    z-index: 2;
+    z-index: 100;
     background: #fff;
-    min-width: 300px; 
+    min-width: 200px;
     max-width: 300px;
-    width: 300px;
+    width: 200px;
     box-sizing: border-box;
 }
 
+/* Ensure dropdowns appear above sticky columns */
+.slds-dropdown {
+    z-index: 50 !important;
+}
+
 @media only screen and (max-width: 768px) {
- 
-     .uom-select {
+    .uom-select {
         min-width: 70px;
     }
 
-.table-scroll-wrapper table th,
-.table-scroll-wrapper table td,
-.slds-scrollable_x table th,
-.slds-scrollable_x table td {
-    position: relative;
-    z-index: 1;
-}
+    .sticky-name {
+        min-width: 100px;
+        max-width: 120px;
+        width: 100px;
+        white-space: normal !important;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
 
-.table-scroll-wrapper table th:nth-child(2),
-.table-scroll-wrapper table td:nth-child(2),
-.slds-scrollable_x table th:nth-child(2),
-.slds-scrollable_x table td:nth-child(2) {
-    min-width: 120px; 
-    max-width: 120px;
-    width: 120px;
-    white-space: normal !important;
-    word-wrap: break-word;         
-    overflow-wrap: break-word;
-}
-
-.uom-select {
+    .uom-select {
         flex: 1;
         min-width: 0;
         width: auto;
     }
-   
-
-    
 
     .slds-text-heading_medium {
         font-size: 1rem;
     }
+    
     .uom-select {
         min-width: 60px;
     }
@@ -128,6 +115,6 @@
 
     .slds-grid[slot="title"] > div {
         margin-left: 0 !important;
-        width: 100%; 
+        width: 100%;
     }
 }
