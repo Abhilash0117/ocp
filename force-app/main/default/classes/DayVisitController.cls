@@ -174,6 +174,26 @@ public with sharing class DayVisitController {
             throw new AuraHandledException('Visit creation failed: ' + e.getMessage());
         }
     }
+
+ @AuraEnabled(cacheable=true)
+public static Boolean hasDayVisitPlanForToday() {
+    Id currentUserId = UserInfo.getUserId();
+    Date today = Date.today();
+
+    
+    Datetime startOfDay = Datetime.newInstance(today, Time.newInstance(0,0,0,0));
+    Datetime endOfDay   = Datetime.newInstance(today, Time.newInstance(23,59,59,999));
+
+    Integer countPlans = [SELECT COUNT() 
+                          FROM Day_Visit_Plan__c
+                          WHERE User__c = :currentUserId
+                          AND CreatedDate >= :startOfDay
+                          AND CreatedDate <= :endOfDay];
+
+    return countPlans > 0;
+}
+
+
     
     /*@AuraEnabled
 public static Map<String, Object> getDayVisitAndVisitsByDate(String selectedDate) {

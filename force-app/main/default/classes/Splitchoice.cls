@@ -25,7 +25,4 @@ public class Splitchoice {
             this.label = label;
         }
     }
-
-
-
 }

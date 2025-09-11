@@ -5,33 +5,33 @@
       <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
         <thead>
           <tr>
+            <th>S.No</th>
             <th> <span class="required"> </span>Name</th>
-            <th>  <span class="required"> </span>Mobile</th>
+            <th> <span class="required"> </span>Mobile</th>
             <th>Email</th>
-            <th> <span class="required"> </span>Village Name</th>
-            <th> <span class="required"> </span>District</th>
-            <th> <span class="required"> </span>City</th>
-            <th> <span class="required"> </span>State</th>
-            <th> <span class="required"> </span>Country</th>
-            <th> <span class="required"> </span>Postal Code</th>
+            <th>Street/Village Name</th>
+            <th>District</th>
+            <th>City</th>
+            <th>State</th>
+            <th>Postal Code</th>
             <th> <span class="required"> </span>Land Size Area (acre/ha)</th>
             <th> <span class="required"> </span>Land Size UOM</th>
             <th> <span class="required"> </span>Consent for Capturing Data</th>
             <th> <span class="required"> </span>Consent for Sending messages</th>  
-            <!-- <th>Demo Showcased</th> -->
             <th>Action</th> 
           </tr>
         </thead>
         <tbody>
           <template for:each={leadRows} for:item="row" for:index="index">
             <tr key={row.key}>
+              <td>{row.sNo}</td>
               <td>
                 <div style="min-width: 70px">
                 <lightning-input 
                   value={row.name} 
                   data-index={index} 
                   data-field="name"
-                  class="input-width"
+                  class="table-input" 
                   onchange={handleInputChange} >
                 </lightning-input>
                 </div>
@@ -47,7 +47,7 @@
                   message-when-pattern-mismatch="Enter exactly 10 digits"
                   maxlength="10"
                   onchange={handleInputChange}
-                  class="input-width"
+                  class="table-input" 
                   onkeypress={allowOnlyDigits} >
                 </lightning-input>
                 </div>
@@ -55,10 +55,12 @@
               <td>
                 <div style="min-width: 70px">
                 <lightning-input 
+                 type="email"
                   value={row.email} 
                   data-index={index} 
                   data-field="email" 
-                  class="input-width"
+                  class="table-input" 
+                  message-when-bad-input="Enter a valid email"
                   onchange={handleInputChange} >
                 </lightning-input>
                 </div>
@@ -69,7 +71,7 @@
                   value={row.street} 
                   data-index={index} 
                   data-field="street" 
-                  class="input-width"
+                 class="table-input" 
                   onchange={handleInputChange} >
                 </lightning-input>
                 </div>
@@ -86,6 +88,7 @@
                         options={villageDistrictOptions}
                         onchange={handleInputChange}
                         dropdown-alignment="auto"
+                        class="table-input" 
                         >
                     </lightning-combobox>
 
@@ -101,7 +104,8 @@
                   options={cityOptions}
                   onchange={handleInputChange}
                   dropdown-alignment="auto"
-                  style="min-width: 160px;" >
+                  style="min-width: 160px;"
+                  class="table-input"  >
                 </lightning-combobox>
                 </div>
               </td>
@@ -115,26 +119,16 @@
                     options={stateOptions}
                     onchange={handleStateChange}
                     dropdown-alignment="auto"
-                    style="min-width: 160px;" >
+                    style="min-width: 160px;"
+                    class="table-input"  >
                   </lightning-combobox>  
-              </td>
-
-              <td>
-                <div style="min-width: 70px">
-                  <lightning-input 
-                    value="India" 
-                    
-                    data-index={index} 
-                    data-field="country" 
-                    class="input-width">
-                  </lightning-input>
-                </div>
               </td>
               <td>
                 <lightning-input 
                   value={row.postalCode} 
                   data-index={index} 
                   data-field="postalCode" 
+                  class="table-input" 
                   onchange={handleInputChange}>
                 </lightning-input>
               </td>
@@ -145,6 +139,7 @@
                 value={row.landSizeArea}
                 data-index={index}
                 data-field="landSizeArea"
+                class="table-input" 
                 onchange={handleInputChange}>
               </lightning-input>
             </td>
@@ -156,6 +151,7 @@
                 placeholder="Select UOM"
                 options={uomOptions}
                 onchange={handleInputChange}
+                class="table-input" 
                 dropdown-alignment="auto">
               </lightning-combobox>
             </td>
@@ -170,11 +166,13 @@
               options={consentOptions}
               value={row.consent}
               onchange={handleInputChange}
+              dropdown-alignment="auto"    
               >
           </lightning-combobox>
-
+          
             </td>
           <td>
+          
           <lightning-combobox
               name="consentMessage"
               label=""
@@ -182,22 +180,11 @@
               options={consentMessageOptions}
               data-index={index}
               data-field="consentMessage"
-              onchange={handleInputChange}>
+              onchange={handleInputChange}
+              dropdown-alignment="auto">
           </lightning-combobox>
+          
           </td>
-
-
-              <!-- <td style="vertical-align: middle; text-align: center;">
-                <lightning-input 
-                  type="checkbox" 
-                  checked={row.selected}
-                  data-index={index}
-                  data-field="selected"
-                  onchange={handleCheckboxChange}
-                  class="custom-checkbox"
-                  style="margin-top: 12px;">
-                </lightning-input>
-              </td> -->
               <td>
                 <div style="margin-top: 17px;">
                   <lightning-button-icon 

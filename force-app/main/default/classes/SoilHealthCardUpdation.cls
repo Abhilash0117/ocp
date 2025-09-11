@@ -5,32 +5,268 @@
 @RestResource(urlMapping='/sendLeadSourceDetails')
 global without sharing class SoilHealthCardUpdation {
 	
-    @httpPost
-    global static void doPost(){
+    public class ValidationException extends Exception {}
+    
+    @HttpPost
+    global static void doPost() {
         RestRequest request = RestContext.request;
-        Blob body = request.requestBody;
-        String requestString = body.toString();
-        
-        SoilHealthWrapper wrapper = (SoilHealthWrapper) JSON.deserialize(requestString, SoilHealthWrapper.class);
-        
-        if (wrapper == null) {
-            RestContext.response.statusCode = 400;
-            RestContext.response.responseBody = Blob.valueOf('{"error":"Request body does not match expected structure"}');
-            return;
+        RestResponse response = RestContext.response;
+
+        try {
+            // 1. Parse
+            SoilHealthWrapper wrapper = parseRequest(request);
+
+            // 2. Validate
+            List<String> errors = validate(wrapper);
+            if (!errors.isEmpty()) {
+                response.statusCode = 400;
+                response.responseBody = Blob.valueOf(JSON.serialize(new Map<String, Object>{'error' => 'Validation failed', 'details' => errors}));
+                return;
+            }
+
+            // 3. Process
+            Map<String, Object> result = process(wrapper);
+
+            // Success Response
+            response.statusCode = 200;
+            response.responseBody = Blob.valueOf(JSON.serialize(result));
+
+        } catch (ValidationException vex) {
+            response.statusCode = 400;
+            response.responseBody = Blob.valueOf(
+                JSON.serialize(new Map<String, Object>{
+                    'error' => 'Validation failed',
+                    'message' => vex.getMessage()
+                })
+            );
+            sendExceptionEmail('Validation Error: ' + vex.getMessage(), response.statusCode);
+        }catch (JSONException ex) {
+            response.statusCode = 400;
+            response.responseBody = Blob.valueOf(
+                '{"error":"Request body does not match expected structure"}'
+            );
+            sendExceptionEmail('JSON Error: ' + ex.getMessage(), response.statusCode);
+        } catch (DmlException dmlEx) {
+            response.statusCode = 500;
+            response.responseBody = Blob.valueOf(
+                '{"error":"Database operation failed: ' + dmlEx.getMessage() + '"}'
+            );
+            sendExceptionEmail('Database operation failed: ' + dmlEx.getMessage(), response.statusCode);
+        } catch (Exception ex) {
+            response.statusCode = 500;
+            response.responseBody = Blob.valueOf(
+                JSON.serialize(new Map<String, Object>{
+                    'error' => 'Unexpected error',
+                    'message' => ex.getMessage()
+                })
+            );
+            sendExceptionEmail('Unexpected error: ' + ex.getMessage(), response.statusCode);
         }
-      
-        // Farmer
-        List<Id> farmerIds = upsertFarmers(new List<SoilHealthWrapper>{wrapper}, wrapper.source);
-        Id farmerId = !farmerIds.isEmpty() ? farmerIds[0] : null;
-        
-        // Soil Sample
-        List<Id> soilSampleIds = upsertSoilSample(new List<SoilHealthWrapper>{wrapper}, farmerId);
-        Id soilSampleId = !soilSampleIds.isEmpty() ? soilSampleIds[0] : null;
-        
-        // Soil Health Card
-        upsertSoilHealthCard(soilSampleId, wrapper.testDetails.results, wrapper.testDetails.recommendations, wrapper.testDetails, wrapper.source, farmerId);
     }
     
+    private static void throwValidationError(String message) {
+        throw new ValidationException(message);
+    }
+    
+    private static void validateTypes(Map<String, Object> payload) {
+        // ---- Top level ----
+        if (payload.containsKey('source') && !(payload.get('source') instanceof String)) {
+            throwValidationError('source must be a string');
+        }
+    
+        if (payload.containsKey('farmer')) {
+            Map<String, Object> farmer = (Map<String, Object>) payload.get('farmer');
+            if (!(farmer.get('id') instanceof String)) throwValidationError('farmer.id must be a string');
+            if (!(farmer.get('name') instanceof String)) throwValidationError('farmer.name must be a string');
+            if (!(farmer.get('phone') instanceof String)) throwValidationError('farmer.phone must be a string');
+            if (!(farmer.get('address') instanceof String)) throwValidationError('farmer.address must be a string');
+        }
+    
+        if (payload.containsKey('plot')) {
+            Map<String, Object> plot = (Map<String, Object>) payload.get('plot');
+            if (!(plot.get('id') instanceof String)) throwValidationError('plot.id must be a string');
+            if (!(plot.get('plotReferenceCode') instanceof String)) throwValidationError('plot.plotReferenceCode must be a string');
+            if (!(plot.get('address') instanceof String)) throwValidationError('plot.address must be a string');
+            if (!(plot.get('area') instanceof Decimal) && !(plot.get('area') instanceof Integer)) {
+                throwValidationError('"plot.area" must be a number');
+            }
+            if (!(plot.get('areaUnit') instanceof String)) throwValidationError('plot.areaUnit must be a string');
+            if (!(plot.get('soilType') instanceof String)) throwValidationError('plot.soilType must be a string');
+            if (!(plot.get('surveyNo') instanceof String)) throwValidationError('plot.surveyNo must be a string');
+        
+            if (plot.containsKey('location')) {
+                Map<String, Object> location = (Map<String, Object>) plot.get('location');
+        
+                if (!(location.get('type') instanceof String) || location.get('type') != 'Polygon') {
+                    throwValidationError('plot.location.type must be Polygon');
+                }
+        
+                if (!(location.get('coordinates') instanceof List<Object>)) {
+                    throwValidationError('plot.location.coordinates must be a list');
+                } else {
+                    List<Object> outerList = (List<Object>) location.get('coordinates');
+                    for (Object ring : outerList) {
+                        if (!(ring instanceof List<Object>)) {
+                            throwValidationError('plot.location.coordinates must be a list of lists');
+                        }
+                        List<Object> coordList = (List<Object>) ring;
+                        for (Object coord : coordList) {
+                            if (!(coord instanceof List<Object>)) {
+                                throwValidationError('plot.location.coordinates must contain lists of coordinate pairs');
+                            }
+                            List<Object> pair = (List<Object>) coord;
+                            if (pair.size() != 2) {
+                                throwValidationError('plot.location.coordinates must contain [longitude, latitude] pairs');
+                            }
+                            if (!(pair.get(0) instanceof Decimal) && !(pair.get(0) instanceof Double)) {
+                                throwValidationError('plot.location.coordinates longitude must be a number');
+                            }
+                            if (!(pair.get(1) instanceof Decimal) && !(pair.get(1) instanceof Double)) {
+                                throwValidationError('plot.location.coordinates latitude must be a number');
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    
+        if (payload.containsKey('testCentre')) {
+            Map<String, Object> centre = (Map<String, Object>) payload.get('testCentre');
+            if (!(centre.get('id') instanceof String)) throwValidationError('testCentre.id must be a string');
+            if (!(centre.get('code') instanceof String)) throwValidationError('testCentre.code must be a string');
+            if (!(centre.get('name') instanceof String)) throwValidationError('testCentre.name must be a string');
+            if (!(centre.get('address') instanceof String)) throwValidationError('testCentre.address must be a string');
+        }
+    
+        if (payload.containsKey('testDetails')) {
+            Map<String, Object> details = (Map<String, Object>) payload.get('testDetails');
+            if (!(details.get('id') instanceof String)) throwValidationError('testDetails.id must be a string');
+            if (!(details.get('qrCode') instanceof String)) throwValidationError('testDetails.qrCode must be a string');
+            if (!(details.get('crop') instanceof String)) throwValidationError('testDetails.crop must be a string');
+    
+            // Example: nested "results"
+            if (details.containsKey('results')) {
+                Map<String, Object> results = (Map<String, Object>) details.get('results');
+                if (results.containsKey('powerOfHydrogen')) {
+                    Map<String, Object> ph = (Map<String, Object>) results.get('powerOfHydrogen');
+                    if (!(ph.get('value') instanceof String)) throwValidationError('testDetails.results.powerOfHydrogen.value must be a string');
+                }
+            }
+    
+            // Example: recommendations should be maps of lists
+            if (details.containsKey('recommendations')) {
+                Map<String, Object> recs = (Map<String, Object>) details.get('recommendations');
+                for (String key : recs.keySet()) {
+                    if (!(recs.get(key) instanceof List<Object>)) {
+                        throwValidationError('testDetails.recommendations' + key + 'must be a list');
+                    }
+                }
+            }
+        }
+    }
+
+    // Parsing
+    private static SoilHealthWrapper parseRequest(RestRequest request) {
+        if (request.requestBody == null || String.isBlank(request.requestBody.toString())) {
+            throw new IllegalArgumentException('Empty request body');
+        }
+    
+        String raw = request.requestBody.toString();
+    
+        // Deserialize into generic Map
+        Map<String, Object> payload;
+        try {
+            payload = (Map<String, Object>) JSON.deserializeUntyped(raw);
+        } catch (Exception e) {
+            throw new IllegalArgumentException('Malformed JSON');
+        }
+    
+        // Define allowed top-level keys
+        Set<String> allowed = new Set<String>{'source', 'testDetails', 'farmer', 'plot', 'testCentre'};
+    
+        // Check for unexpected keys
+        for (String key : payload.keySet()) {
+            if (!allowed.contains(key)) {
+                throw new IllegalArgumentException('Invalid request key: ' + key);
+            }
+        }
+        
+        Map<String, Object> payload1 = (Map<String, Object>) JSON.deserializeUntyped(raw);
+		validateTypes(payload1);
+    
+        // Deserialize into typed wrapper
+        try {
+            return (SoilHealthWrapper) JSON.deserialize(raw, SoilHealthWrapper.class);
+        } catch (Exception ex) {
+            throw new IllegalArgumentException('Request body does not match expected structure');
+        }
+    }
+
+    // Validation
+    private static List<String> validate(SoilHealthWrapper wrapper) {
+        List<String> errors = new List<String>();
+
+        if (wrapper == null) {
+            errors.add('Request body cannot be null');
+            return errors;
+        }
+        
+        if (String.isBlank(wrapper.source)) {
+            errors.add('Field source is required');
+        }
+        
+        if (wrapper.testDetails == null) {
+            errors.add('Field testDetails is required');
+        } else {
+            if (String.isBlank(wrapper.testDetails.id)) {
+                errors.add('Field testDetails.id is required');
+            }
+            if (String.isBlank(wrapper.testDetails.sampledAt)) {
+                errors.add('Field testDetails.sampledAt is required');
+            }
+        }
+        
+        if (wrapper.farmer == null) {
+            errors.add('Field farmer is required');
+        }else {
+            if (String.isBlank(wrapper.farmer.id)) {
+                errors.add('Field farmer.id is required');
+            }
+        }
+        
+        if (wrapper.plot == null) {
+            errors.add('Field plot is required');
+        }
+        
+        if (wrapper.testCentre == null) {
+            errors.add('Field testCentre is required');
+        }
+
+        return errors;
+    }
+
+    // Processing
+    private static Map<String, Object> process(SoilHealthWrapper wrapper) {
+        Map<String, Object> result = new Map<String, Object>();
+
+        // 1. Upsert Farmer
+        List<Id> farmerIds = upsertFarmers(new List<SoilHealthWrapper>{wrapper}, wrapper.source);
+        Id farmerId = !farmerIds.isEmpty() ? farmerIds[0] : null;
+
+        // 2. Upsert Soil Sample
+        List<Id> soilSampleIds = upsertSoilSample(new List<SoilHealthWrapper>{wrapper}, farmerId, wrapper.source);
+        Id soilSampleId = !soilSampleIds.isEmpty() ? soilSampleIds[0] : null;
+
+        // 3. Upsert Soil Health Card
+        Id soilHealthCardId = upsertSoilHealthCard(soilSampleId, wrapper.testDetails.results, wrapper.testDetails.recommendations, wrapper.testDetails, wrapper.source, farmerId);
+
+        result.put('success', true);
+        result.put('farmerId', farmerId);
+        result.put('soilSampleId', soilSampleId);
+        result.put('soilHealthCardId', soilHealthCardId);
+        return result;
+    }
+
     public class AddressParser {
         public String street;
         public String city;
@@ -79,14 +315,61 @@ global without sharing class SoilHealthCardUpdation {
         }
     }
     
+    @TestVisible
+    private static String normalizeCountry(String countryName) {
+        if (String.isBlank(countryName)) return null;
+        Map<String, String> countryMap = new Map<String, String>{
+            'India' => 'IN',
+            'United States' => 'US',
+            'United Kingdom' => 'UK'
+        };
+        return countryMap.containsKey(countryName) ? countryMap.get(countryName) : countryName;
+    }
+    
+    @TestVisible
+    private static String normalizeState(String stateName) {
+        if (String.isBlank(stateName)) return null;
+        Map<String, String> stateMap = new Map<String, String>{
+            'Andhra Pradesh' => 'AP',
+            'Arunachal Pradesh' => 'AR',
+            'Assam' => 'AS',
+            'Bihar' => 'BR',
+            'Chhattisgarh' => 'CG',
+            'Goa' => 'GA',
+            'Gujarat' => 'GJ',
+            'Haryana' => 'HR',
+            'Himachal Pradesh' => 'HP',
+            'Jharkhand' => 'JH',
+            'Karnataka' => 'KA',
+            'Kerala' => 'KL',
+            'Madhya Pradesh' => 'MP',
+            'Maharashtra' => 'MH',
+            'Manipur' => 'MN',
+            'Meghalaya' => 'ML',
+            'Mizoram' => 'MZ',
+            'Nagaland' => 'NL',
+            'Odisha' => 'OD',
+            'Punjab' => 'PB',
+            'Rajasthan' => 'RJ',
+            'Sikkim' => 'SK',
+            'Tamil Nadu' => 'TN',
+            'Telangana' => 'TG',
+            'Tripura' => 'TR',
+            'Uttar Pradesh' => 'UP',
+            'Uttarakhand' => 'UK',
+            'West Bengal' => 'WB'
+        };
+        return stateMap.containsKey(stateName) ? stateMap.get(stateName) : stateName;
+    }
+    
     private static void setFarmerAddress(Farmer__c farmerRec, String fullAddress) {
         AddressParser parsed = new AddressParser().parse(fullAddress);
         
         farmerRec.Address__Street__s     = parsed.street;
         farmerRec.Address__City__s       = parsed.city;
-        farmerRec.Address__StateCode__s  = parsed.state;
+        farmerRec.Address__StateCode__s  = normalizeState(parsed.state);
         farmerRec.Address__PostalCode__s = parsed.postalCode;
-        farmerRec.Address__CountryCode__s= parsed.country;
+        farmerRec.Address__CountryCode__s= normalizeCountry(parsed.country);
     }
     
     private static void setPlotAddress(Farmer__c farmerRec, String fullAddress) {
@@ -94,11 +377,12 @@ global without sharing class SoilHealthCardUpdation {
         
         farmerRec.Plot_Address__Street__s     = parsed.street;
         farmerRec.Plot_Address__City__s       = parsed.city;
-        farmerRec.Plot_Address__StateCode__s  = parsed.state;
+        farmerRec.Plot_Address__StateCode__s  = normalizeState(parsed.state);
         farmerRec.Plot_Address__PostalCode__s = parsed.postalCode;
-        farmerRec.Plot_Address__CountryCode__s= parsed.country;
+        farmerRec.Plot_Address__CountryCode__s= normalizeCountry(parsed.country);
     }
     
+    @TestVisible
     private static void setPlotCoordinates(Farmer__c farmerRec, List<List<Double>> coords) {
         if (coords.isEmpty()) return;
         
@@ -140,17 +424,21 @@ global without sharing class SoilHealthCardUpdation {
             }
         }
 
-        Map<Id, Farmer__c> existingFarmers = new Map<Id, Farmer__c>();
-        for (Farmer__c existing : [SELECT External_API_Id__c FROM Farmer__c WHERE Id IN :externalIds]) {
-            existingFarmers.put(existing.Id, existing);
+        Map<String, Farmer__c> existingFarmers = new Map<String, Farmer__c>();
+        for (Farmer__c existing : [SELECT Id, External_API_Id__c FROM Farmer__c WHERE External_API_Id__c IN :externalIds]) {
+            existingFarmers.put(existing.External_API_Id__c, existing);
         }
 
         List<Farmer__c> farmersToUpsert = new List<Farmer__c>();
 
         for (SoilHealthWrapper w : wrapperList) {
+            if (String.isBlank(w.farmer.id)) {
+                throw new AuraException('Missing farmer.id in request payload');
+            }
+            
             Farmer__c farmerRec = existingFarmers.containsKey(w.farmer.id)? existingFarmers.get(w.farmer.id) : new Farmer__c();
 
-            //farmerRec.External_API_Id__c = w.farmer.id;
+            farmerRec.External_API_Id__c = w.farmer.id;
             farmerRec.Name = w.farmer.name;
             farmerRec.Mobile_Number__c = w.farmer.phone;
             setFarmerAddress(farmerRec, w.farmer.address);
@@ -161,29 +449,39 @@ global without sharing class SoilHealthCardUpdation {
                 farmerRec.Plot_Reference_Code__c = w.plot.plotReferenceCode;
                 setPlotAddress(farmerRec, w.plot.address);
                 farmerRec.Land_Size_Area_acre_ha__c = w.plot.area;
+                farmerRec.Land_Size_UOM__c = w.plot.areaUnit;
                 farmerRec.Soil_Type__c = w.plot.soilType;
                 farmerRec.Survey_No__c = w.plot.surveyNo;
                 if (w.plot.location != null && w.plot.location.coordinates != null) {
                     List<Object> rawCoords = (List<Object>) w.plot.location.coordinates;
                     List<List<Double>> coords = new List<List<Double>>();
         
-                    for (Object coordObj : rawCoords) {
-                        List<Object> innerList = (List<Object>) coordObj;
-                        List<Double> converted = new List<Double>();
-                        for (Object val : innerList) {
-                            converted.add((Double)val);
+                    for (Object outerList : rawCoords) {
+                        List<Object> innerList = (List<Object>) outerList;
+                        for (Object coordObj : innerList) {
+                            List<Object> pair = (List<Object>) coordObj;
+                            List<Double> converted = new List<Double>();
+                            for (Object val : pair) {
+                                if (val instanceof Decimal) {
+                                    converted.add(((Decimal)val).doubleValue());
+                                } else if (val instanceof Double) {
+                                    converted.add((Double)val);
+                                }
+                            }
+                            coords.add(converted);
                         }
-                        coords.add(converted);
                     }
         
                     setPlotCoordinates(farmerRec, coords);
                 }
             }
             
-            farmersToUpsert.add(farmerRec);
+            if (String.isNotBlank(farmerRec.External_API_Id__c)) {
+                farmersToUpsert.add(farmerRec);
+            }
         }
 
-        upsert farmersToUpsert;
+        upsert farmersToUpsert External_API_Id__c;
         
         List<Id> farmerIds = new List<Id>();
         for (Farmer__c f : farmersToUpsert) {
@@ -192,52 +490,151 @@ global without sharing class SoilHealthCardUpdation {
         return farmerIds;
     }
     
-    private static List<Id> upsertSoilSample(List<SoilHealthWrapper> wrapperList, Id farmerId) {
-        Set<String> externalIds = new Set<String>();
+    private static List<Id> upsertSoilSample(List<SoilHealthWrapper> wrapperList, Id farmerId, String source) {
+        System.debug('wrapperList ====>'+wrapperList+' farmerId===>'+farmerId);
+        Set<String> testIds = new Set<String>();
         for (SoilHealthWrapper w : wrapperList) {
             if (w.testDetails != null && String.isNotBlank(w.testDetails.id)) {
-                externalIds.add(w.testDetails.id);
+                testIds.add(w.testDetails.id);
             }
         }
 
-        Map<Id, Soil_Sample__c> existingSamples = new Map<Id, Soil_Sample__c>();
-        for (Soil_Sample__c existing : [SELECT External_API_Id__c FROM Soil_Sample__c WHERE Id IN :externalIds]) {
-            existingSamples.put(existing.Id, existing);
+        Map<String, Soil_Sample__c> existingSamples = new Map<String, Soil_Sample__c>();
+        if (!testIds.isEmpty()) {
+         	for (Soil_Sample__c existing : [SELECT Id, Test_Id__c FROM Soil_Sample__c WHERE Test_Id__c IN :testIds]) {
+                existingSamples.put(existing.Test_Id__c, existing);
+            }   
         }
 
         List<Soil_Sample__c> soilSampleToUpsert = new List<Soil_Sample__c>();
 
         for (SoilHealthWrapper w : wrapperList) {
+            System.debug('w=====>'+w);
+            System.debug('w.testDetails'+w.testDetails);
             if (w.testDetails == null) continue;
+            
+            if (String.isBlank(w.testDetails.id)) {
+                RestContext.response.statusCode = 400;
+                RestContext.response.responseBody = Blob.valueOf('{"error":"Missing testDetails.id in request payload"}');
+                return new List<Id>();
+            }
+            
             Soil_Sample__c soilSampleRec = existingSamples.containsKey(w.testDetails.id)? existingSamples.get(w.testDetails.id) : new Soil_Sample__c();
-
+			
             soilSampleRec.Test_Id__c = w.testDetails.id;
-            //soilSampleRec.External_API_Id__c = w.testDetails.externalId;
-            soilSampleRec.QR_Code__c = w.testDetails.qrCode;
-            soilSampleRec.Sample_Collection_Date_Time__c = w.testDetails.sampledAt;
-            soilSampleRec.Sample_Completion_Date_Time__c = w.testDetails.completedAt;
+            System.debug('w.testDetails.id=====>'+w.testDetails.id);
+            soilSampleRec.External_API_Id__c = w.testDetails.externalId;
+            soilSampleRec.QR_Code__c = w.testDetails.qrCode;  
+            soilSampleRec.Crop__c = w.testDetails.crop;
+            
+            if (String.isBlank(w.testDetails.sampledAt)) {
+                System.debug('Inside if =====================>');
+                RestContext.response.statusCode = 400;
+                RestContext.response.responseBody = Blob.valueOf('{"error":"Missing sampledAt in request payload"}');
+                return new List<Id>();
+            } else {
+                try {
+                    System.debug('w.testDetails.sampledAt===========>'+w.testDetails.sampledAt);
+                    String rawDate = w.testDetails.sampledAt;
+                    System.debug('rawDate => ' + rawDate);
+                    
+                    // Remove milliseconds and 'Z'
+                    String cleaned = rawDate.replace('T', ' ').replace('Z', '');
+                    if (cleaned.contains('.')) {
+                        cleaned = cleaned.substring(0, cleaned.indexOf('.')); 
+                    }
+                    
+                    System.debug('cleaned => ' + cleaned);
+                    soilSampleRec.Sample_Collection_Date_Time__c = DateTime.valueOfGmt(cleaned);
+                    System.debug('Parsed DateTime => ' + soilSampleRec.Sample_Collection_Date_Time__c);
+                } catch (Exception e) {
+                    System.debug('In catch block sampledAt======>');
+                    RestContext.response.statusCode = 400;
+                    RestContext.response.responseBody = Blob.valueOf('{"error":"Invalid date format for sampledAt"}');
+                    sendExceptionEmail('Sample Collection Date: ' + e.getMessage(), RestContext.response.statusCode);
+                    return new List<Id>();
+                }
+            }
+            if (String.isNotBlank(w.testDetails.completedAt)) {
+                try {
+                    System.debug('w.testDetails.completedAt===========>'+w.testDetails.completedAt);
+                    String rawDate = w.testDetails.completedAt;
+                    System.debug('rawDate => ' + rawDate);
+                    
+                    // Remove milliseconds and 'Z'
+                    String cleaned = rawDate.replace('T', ' ').replace('Z', '');
+                    if (cleaned.contains('.')) {
+                        cleaned = cleaned.substring(0, cleaned.indexOf('.')); 
+                    }
+                    
+                    System.debug('cleaned => ' + cleaned);
+                    soilSampleRec.Sample_Completion_Date_Time__c = DateTime.valueOfGmt(cleaned);
+                    System.debug('Parsed DateTime => ' + soilSampleRec.Sample_Completion_Date_Time__c);
+                } catch (Exception e) {
+                    System.debug('In catch block completedAt======>');
+                    RestContext.response.statusCode = 400;
+                    RestContext.response.responseBody = Blob.valueOf('{"error":"Invalid date format for completedAt"}');
+                    sendExceptionEmail('Sample Completion Date: ' + e.getMessage(), RestContext.response.statusCode);
+                    return new List<Id>();
+                }
+            }
             
             if (w.testCentre != null) {
                 soilSampleRec.Test_Centre_Id__c = w.testCentre.id;
+                soilSampleRec.Test_Centre_Code__c = w.testCentre.code;
                 soilSampleRec.Test_Centre_Name__c = w.testCentre.name;
                 soilSampleRec.Test_Centre_Address__c = w.testCentre.address;
             }
             
+            if (w.plot != null) {
+                soilSampleRec.Land_Size_Area_acre_ha__c = w.plot.area;
+                soilSampleRec.Land_Size_UOM__c = w.plot.areaUnit;
+            }
+            
             soilSampleRec.Farmer__c = farmerId;
+            soilSampleRec.Source__c = source;
+            
+            /*if (soilSampleRec.OwnerId == null || String.isBlank(soilSampleRec.OwnerId)) {
+                if (farmerId != null) {
+                    Farmer__c farmer = [SELECT OwnerId FROM Farmer__c WHERE Id = :farmerId LIMIT 1];
+                    soilSampleRec.OwnerId = farmer.OwnerId != null ? farmer.OwnerId : UserInfo.getUserId();
+                } else {
+                    soilSampleRec.OwnerId = UserInfo.getUserId();
+                }
+            }*/
+            
+            System.debug('soilSampleRec===============>'+soilSampleRec);
               
             soilSampleToUpsert.add(soilSampleRec);
         }
-
-        upsert soilSampleToUpsert;
         
-        List<Id> soilSampleIds = new List<Id>();
-        for (Soil_Sample__c f : soilSampleToUpsert) {
-            soilSampleIds.add(f.Id);
+        System.debug('soilSampleToUpsert========================>'+soilSampleToUpsert);
+
+        if (!soilSampleToUpsert.isEmpty()) {
+            System.debug('Soil Samples to upsert====>' + soilSampleToUpsert.size() + ' ' + soilSampleToUpsert);
+            upsert soilSampleToUpsert Test_Id__c;
         }
+        
+        Set<String> upsertedTestIds = new Set<String>();
+        for (SoilHealthWrapper w : wrapperList) {
+            if (w.testDetails != null && String.isNotBlank(w.testDetails.id)) {
+                upsertedTestIds.add(w.testDetails.id);
+            }
+        }
+    
+        List<Id> soilSampleIds = new List<Id>();
+        for (Soil_Sample__c s : [
+            SELECT Id 
+            FROM Soil_Sample__c 
+            WHERE Test_Id__c IN :upsertedTestIds
+        ]) {
+            soilSampleIds.add(s.Id);
+        }
+        
         return soilSampleIds;
     }
     
-    public static void upsertSoilHealthCard(Id soilSampleId, SoilHealthWrapper.Results results, SoilHealthWrapper.Recommendations recommendations, SoilHealthWrapper.TestDetails testDetails, String source, Id farmerId) {
+    public static Id upsertSoilHealthCard(Id soilSampleId, SoilHealthWrapper.Results results, SoilHealthWrapper.Recommendations recommendations, SoilHealthWrapper.TestDetails testDetails, String source, Id farmerId) {
         // Query existing health card for the given soil sample
         List<Soil_Health_Card__c> existingCards = [SELECT Id, Name, Soil_Sample__c FROM Soil_Health_Card__c WHERE Soil_Sample__c = :soilSampleId LIMIT 1];
         Soil_Health_Card__c card;
@@ -269,7 +666,7 @@ global without sharing class SoilHealthCardUpdation {
             card.Boron_UOM__c = results.boron.unit;
         }
         if (results.iron != null) {
-            card.Available_Iron_mg_kg__c = (results.iron.value != null) ? Decimal.valueOf(results.iron.value) : null;
+            card.Available_Iron_mg_kg__c = (results.iron.value != null) ? String.valueOf(results.iron.value) : null;
             card.Iron_UOM__c = results.iron.unit;
         }
         if (results.sulphur != null) {
@@ -290,7 +687,7 @@ global without sharing class SoilHealthCardUpdation {
         }
         if (results.organicCarbon != null) {
             card.Organic_Carbon_SOC__c = (results.organicCarbon.value != null) ? Decimal.valueOf(results.organicCarbon.value) : null;
-            card.Carbon_Stock_UOM__c = results.organicCarbon.unit;
+            card.Organic_Carbon_UOM__c = results.organicCarbon.unit;
         }
         if (results.organicMatter != null) {
             card.Organic_Matter__c = (results.organicMatter.value != null) ? Decimal.valueOf(results.organicMatter.value) : null;
@@ -401,6 +798,36 @@ global without sharing class SoilHealthCardUpdation {
             update card;
         } else {
             insert card;
+        }
+        
+        return card.Id;
+    }
+    
+    private static void sendExceptionEmail(String errorMessage,Integer statusCode) {
+        try {
+            String emailStr = System.Label.Exception_Info_Emails;
+            List<String> emailList = new List<String>();
+            for(String emailAddress : emailStr.split(',')){
+                emailList.add(emailAddress.trim());
+            }
+            System.debug('emailList======>'+emailList);
+    		
+            OrgWideEmailAddress owea = [SELECT Id, Address, DisplayName FROM OrgWideEmailAddress WHERE DisplayName = 'No Reply' LIMIT 1];
+            
+            Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
+            mail.setOrgWideEmailAddressId(owea.Id);
+            mail.setToAddresses(emailList);
+            mail.setSubject('SoilHealthCardUpdation Exception Notification');
+            String body = 'Dear User,\n\n' +
+                      	  'An exception occurred in SoilHealthCardUpdation class.\n\n' +
+                		  'Status Code: ' + statusCode + '\n' +
+                      	  'Error: ' + errorMessage + '\n\n' +
+                          'OCP Pvt Ltd.';
+            mail.setPlainTextBody(body);
+    
+            Messaging.sendEmail(new Messaging.SingleEmailMessage[] { mail });
+        } catch (Exception ex) {
+            System.debug('Failed to send exception email: ' + ex.getMessage());
         }
     }
 }

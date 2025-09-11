@@ -47,7 +47,7 @@ public static String getTrialType(Id trialId) {
     }
 
     Trial__c trial = [
-        SELECT Type__c
+        SELECT Type__c,Status_of_Demo_Trial__c
         FROM Trial__c
         WHERE Id = :trialId
         LIMIT 1
@@ -85,23 +85,54 @@ public static String getTrialType(Id trialId) {
         insert applications;
     }
 
-    @AuraEnabled
-    public static Id createTrialUsage(Id trialId,Date recordDate) {
-        if (trialId == null) {
-            throw new AuraHandledException('Trial ID cannot be null.');
+ @AuraEnabled
+public static Id createTrialUsage(Id trialId, Date recordDate) {
+    if (trialId == null) {
+        throw new AuraHandledException('Trial ID cannot be null.');
+    }
+
+    String formattedDate = recordDate.format();
+    String trialName = '';
+
+    try {
+        List<Trial_Usage__c> existing = [
+            SELECT Id 
+            FROM Trial_Usage__c 
+            WHERE Trial__c = :trialId 
+            AND Record_Date__c = :recordDate
+            LIMIT 1
+        ];
+
+        Trial__c trialRecord = [SELECT Name,Status_of_Demo_Trial__c FROM Trial__c WHERE Id = :trialId LIMIT 1];
+        trialName = trialRecord.Name;
+
+        if (!existing.isEmpty()) {
+            throw new AuraHandledException(
+                'A Trial Usage with date ' + formattedDate +
+                ' is already existing on Trial "' + trialName + '".'
+            );
+        }
+        Trial_Usage__c tu = new Trial_Usage__c(
+            Trial__c = trialId,
+            Record_Date__c = recordDate
+        );
+        insert tu;
+
+        if (trialRecord.Status_of_Demo_Trial__c == 'Proposal') {
+            trialRecord.Status_of_Demo_Trial__c = 'Ongoing';
+            update trialRecord;
         }
 
-        try {
-            Trial_Usage__c tu = new Trial_Usage__c(
-                Trial__c = trialId,
-                Record_Date__c = recordDate
-            );
-            insert tu;
-            return tu.Id;
-        } catch (Exception e) {
-            throw new AuraHandledException('Failed to create Trial Usage record: ' + e.getMessage());
-        }
+        return tu.Id;
+
+    } catch (Exception e) {
+        throw new AuraHandledException(
+            'A Trial Usage with date "' +formattedDate+  '" is already existing on Trial ' + trialName + '. ' 
+        );
     }
+}
+
+
     
 
 }

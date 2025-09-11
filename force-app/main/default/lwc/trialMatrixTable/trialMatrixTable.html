@@ -15,7 +15,7 @@
                             <th colspan={plotTreatments300.length}>Value after 300 days</th>
                         </tr>
                         <tr>
-                            <th>Fertilizers</th>
+                            <th class="custom-cell">Fertilizers</th>
                             <template for:each={plotTreatments15} for:item="plot">
                                 <th key={plot.Id}>{plot.Name}</th>
                             </template>
@@ -43,21 +43,24 @@
                         <!-- Fertilizer Rows -->
                         <template for:each={fertilizerMatrix} for:item="row">
                             <tr key={row.id}>
-                                <td>{row.name}</td>
+                                <td class="custom-cell">{row.name}</td>
                                 <template for:each={row.rates} for:item="rate">
                                     <td key={rate}>{rate}</td>
                                 </template>
                             </tr>
                         </template>
 
-                        <tr class="section-divider">
-                            <td colspan="100%" class="section-label">Parameters</td>
+                        <tr class="section-divider" style="background-color: #28a745;">
+                            <!-- <td colspan="100%" class="section-label">Parameters</td> -->
+                            <td  class="custom-cell" style="background-color: #28a745;color: #d4edda;font-weight: bold;">Parameters</td>
+                            <td colspan="100%" style="background-color: #28a745;"></td>
+
                         </tr>
 
                         <!-- Parameter Rows -->
                         <template for:each={parameterMatrix} for:item="row">
                             <tr key={row.id}>
-                                <td>{row.name}</td>
+                                <td class="custom-cell">{row.name}</td>
                                 <template for:each={row.rates} for:item="rate">
                                     <td key={rate}>{rate}</td>
                                 </template>

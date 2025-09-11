@@ -7,16 +7,22 @@ import CONSUMPTION_UOM_FIELD from '@salesforce/schema/Fertilizer_Usage__c.Consum
 import MRP_UOM_FIELD from '@salesforce/schema/Fertilizer_Usage__c.MRP_UOM__c';
 import MARGIN_UOM_FIELD from '@salesforce/schema/Fertilizer_Usage__c.Margin_UOM__c';
 import ANNUAL_TRADED_UOM_FIELD from '@salesforce/schema/Fertilizer_Usage__c.Annual_Traded_UOM__c';
+import CURRENT_STOCK_UOM_FIELD from '@salesforce/schema/Fertilizer_Usage__c.Current_Stock_UOM__c';
 
 export default class farmlandOtherFertilizerTableViewer extends LightningElement {
 @api recordId;
-@track annualTradedUomOptions =[];
+//@track annualTradedUomOptions =[];
+@track consumptionUOMOptions = [];
+@track mrpUomOptions = [];
+@track marginUOMOptions = [];
+@track annualTradedUomOptions = [];
+@track currentStockUomOptions = [];
 @track isAccountPage = false;
 
 @track rows = [
     {
         id: 1,
-        serialNumber: 1,
+       // serialNumber: 1,
         fertilizerType: '',       
         fertilizerName: '',        
         consumptionQty: null,      
@@ -34,13 +40,20 @@ export default class farmlandOtherFertilizerTableViewer extends LightningElement
     }
 ];
 
+get rowsWithSerial() {
+    return this.rows.map((row, i) => {
+        return { ...row, serialNumber: i + 1 };
+    });
+}
+
+
  connectedCallback() {
         if (this.recordId) {
             this.isAccountPage = true; 
         }
     }
 
-@track annualTradedUomOptions = [];
+//@track annualTradedUomOptions = [];
 
 @wire(getObjectInfo, { objectApiName: FERTILIZER_USAGE_OBJECT })
 objectInfo;
@@ -58,7 +71,7 @@ if (data) {
     }));
 
     
-    this.annualTradedUomOptions.unshift({ label: '--Select--', value: '' });
+    this.annualTradedUomOptions.unshift({ label: '--Select a Value--', value: '' });
 
     console.log('Annual Traded UOM Options:', this.annualTradedUomOptions);
 } else if (error) {
@@ -74,38 +87,106 @@ getOtherFertilizerData() {
 }
 
 fertilizerTypeOptions = [
+    { label: '--Select a Value--', value: '' },
     { label: 'Primary Fertilizer', value: 'Primary' },
     { label: 'Secondary/Micronutrients', value: 'Secondary' },
-    { label: 'Biofertilizer', value: 'Bio' }
+    { label: 'Biofertilizer', value: 'Bio' },
+    { label: 'Other', value: 'Other' }
 ];
 
-uomOptions = [
-    { label: '--Select a Value--', value: '' },
-    { label: 'kg/acre', value: 'kg/acre' },
-    { label: 'kg/ha', value: 'kg/ha' }
+
+// Consumption UOM
+@wire(getPicklistValues, {
+    recordTypeId: '$objectInfo.data.defaultRecordTypeId',
+    fieldApiName: CONSUMPTION_UOM_FIELD
+})
+wiredConsumptionUOM({ data, error }) {
+    if (data) {
+        this.consumptionUOMOptions = [
+            { label: '--Select UOM--', value: '' },
+            ...data.values
+        ];
+    } else if (error) {
+        console.error('Error loading Consumption UOM:', error);
+    }
+}
+
+// MRP UOM
+@wire(getPicklistValues, {
+    recordTypeId: '$objectInfo.data.defaultRecordTypeId',
+    fieldApiName: MRP_UOM_FIELD
+})
+wiredMRPUOM({ data, error }) {
+    if (data) {
+        this.mrpUomOptions = [
+            { label: '--Select UOM--', value: '' },
+            ...data.values
+        ];
+    } else if (error) {
+        console.error('Error loading MRP UOM:', error);
+    }
+}
+
+// Margin UOM
+@wire(getPicklistValues, {
+    recordTypeId: '$objectInfo.data.defaultRecordTypeId',
+    fieldApiName: MARGIN_UOM_FIELD
+})
+wiredMarginUOM({ data, error }) {
+    if (data) {
+        this.marginUOMOptions = [
+            { label: '--Select UOM--', value: '' },
+            ...data.values
+        ];
+    } else if (error) {
+        console.error('Error loading Margin UOM:', error);
+    }
+}
+
+
+// Current Stock UOM
+@wire(getPicklistValues, {
+    recordTypeId: '$objectInfo.data.defaultRecordTypeId',
+    fieldApiName: CURRENT_STOCK_UOM_FIELD
+})
+wiredCurrentStockUOM({ data, error }) {
+    if (data) {
+        this.currentStockUomOptions = [
+            { label: '--Select UOM--', value: '' },
+            ...data.values
+        ];
+    } else if (error) {
+        console.error('Error loading Current Stock UOM:', error);
+    }
+}
+
+// uomOptions = [
+//     { label: '--Select a Value--', value: '' },
+//     { label: 'kg/acre', value: 'kg/acre' },
+//     { label: 'kg/ha', value: 'kg/ha' }
    
-];
+// ];
 
-mrpUomOptions = [
-    { label: '--Select a Value--', value: '' },
-    { label: 'Rs/Bag', value: 'Rs/Bag' },
-    { label: 'Rs/Kg', value: 'Rs/Bag' },
-    { label: 'Rs/Tonne', value: 'Rs/Tonne' }
-];
-marginUOMOptions=[
-    { label: '--Select a Value--', value: '' },
-    { label: 'Rs/Kg', value: 'Rs/Kg' },
-    { label: 'Rs/Bag', value: 'Rs/Bag' },
-    { label: 'Rs/Tonne', value: 'Rs/Tonne' }
+// mrpUomOptions = [
+//     { label: '--Select a Value--', value: '' },
+//     { label: 'Rs/Bag', value: 'Rs/Bag' },
+//     { label: 'Rs/Kg', value: 'Rs/Bag' },
+//     { label: 'Rs/Tonne', value: 'Rs/Tonne' }
+// ];
+// marginUOMOptions=[
+//     { label: '--Select a Value--', value: '' },
+//     { label: 'Rs/Kg', value: 'Rs/Kg' },
+//     { label: 'Rs/Bag', value: 'Rs/Bag' },
+//     { label: 'Rs/Tonne', value: 'Rs/Tonne' }
     
-];
-currentStockUomOptions=[
-     { label: '--Select a Value--', value: '' },
-    { label: 'Bag', value: 'Bag' },
-    { label: 'Tonne', value: 'Tonne' },
-    { label: 'Kg', value: 'Kg' },
+// ];
+// currentStockUomOptions=[
+//      { label: '--Select a Value--', value: '' },
+//     { label: 'Bag', value: 'Bag' },
+//     { label: 'Tonne', value: 'Tonne' },
+//     { label: 'Kg', value: 'Kg' },
     
-];
+// ];
 
 
 
@@ -126,7 +207,7 @@ handleChange(event) {
 handleAddRow() {
     const newRow = {
         id: Date.now(),
-        serialNumber: this.rows.length + 1,
+       // serialNumber: this.rows.length + 1,
         fertilizerType: '',
         fertilizerName: '',
         consumptionQty: '',
@@ -147,7 +228,7 @@ handleAddRow() {
 handleDeleteRow() {
     if (this.rows.length > 1) {
         this.rows = this.rows.slice(0, -1); 
-        this.rows = this.rows.map((row, i) => ({ ...row, serialNumber: i + 1 }));
+       // this.rows = this.rows.map((row, i) => ({ ...row, serialNumber: i + 1 }));
     }
 }
 

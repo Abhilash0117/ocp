@@ -13,9 +13,10 @@ import getCityPicklistOptions from '@salesforce/apex/LeadCreationTable_Controlle
 import getVillageDistrictOptionsForFarmer from '@salesforce/apex/LeadCreationTable_Controller.getVillageDistrictOptionsForFarmer';
 import getDistrictOptionsForFarmland from '@salesforce/apex/LeadCreationTable_Controller.getDistrictOptionsForFarmland';
 
+
 export default class LeadCreationTable extends NavigationMixin(LightningElement) {
     @track leadRows = [{
-        key: 0, name: '', mobile: '', email: '',
+        key: 0,sNo: 1, name: '', mobile: '', email: '',
         street: '', city: '', state: '', postalCode: '', country: 'India', countryCode: 'IN', villageDistrict: '',
         selected: false,
         landSizeArea: '', landSizeUOM: '', consent: 'Yes', consentMessage: 'Yes'
@@ -166,11 +167,31 @@ export default class LeadCreationTable extends NavigationMixin(LightningElement)
 
     addLeadRow() {
         debugger;
+
+        const lastRowIndex = this.leadRows.length - 1;
+        const lastRow = this.leadRows[lastRowIndex];
+
+         const requiredFields = [
+            'name', 'mobile','landSizeArea', 'landSizeUOM'
+        ];
+
+        const emptyFields = requiredFields.filter(f => !lastRow[f] || String(lastRow[f]).trim() === '');
+
+        if (emptyFields.length > 0) {
+        this.showToast(
+            'Info',
+            `Please fill all the fields in row ${lastRowIndex + 1} before adding a new row.`,
+            'info'
+        );
+        return; 
+    }
+
         console.log('Adding new farmer row, current rowIndex:', this.rowIndex);
+        const newIndex = this.leadRows.length + 1;
         this.leadRows = [
             ...this.leadRows,
             {
-                key: this.rowIndex++, name: '', mobile: '', email: '',
+                key: this.rowIndex++, sNo: newIndex, name: '', mobile: '', email: '',
                 street: '', city: '', state: '', postalCode: '', country: 'India', countryCode: 'IN', villageDistrict: '',
                 selected: false,
                 landSizeArea: '', landSizeUOM: '', consent: 'Yes', consentMessage: 'Yes'
@@ -234,6 +255,7 @@ export default class LeadCreationTable extends NavigationMixin(LightningElement)
         try {
             const farmersToSave = this.leadRows.map(row => ({
                 ...row,
+                sNo: row.sNo,
                 country: 'India',
                 countryCode: 'IN',
                 state: this.stateLabelToCodeMap[row.state] || row.state || '',
@@ -247,7 +269,7 @@ export default class LeadCreationTable extends NavigationMixin(LightningElement)
             const farmerIds = await createFarmerRecords({ farmers: farmersToSave, visitId: this.visitId });
             console.log('Farmer records created with IDs:', farmerIds);
 
-            this.showToast('Success', 'Farmers and Farmlands created successfully.', 'success');
+            this.showToast('Success', 'Farmers created successfully.', 'success');
 
             const selectedIds = [];
             for (let i = 0; i < this.leadRows.length; i++) {
@@ -272,19 +294,27 @@ export default class LeadCreationTable extends NavigationMixin(LightningElement)
             this.showToast('Error', message, 'error');
             if (rejectCallback) rejectCallback(error);
         }
+
     }
 
     resetForm() {
         debugger
         console.log('Resetting form');
         this.leadRows = [{
-            key: 0, name: '', mobile: '', email: '',
+            key: 0,sNo: 1, name: '', mobile: '', email: '',
             street: '', city: '', state: '', postalCode: '', country: 'India', countryCode: 'IN', villageDistrict: '',
             selected: false, landSizeArea: '', landSizeUOM: '', consent: 'Yes', consentMessage: 'Yes'
         }];
         this.rowIndex = 1;
         console.log('Form reset, leadRows:', this.leadRows);
     }
+
+    recalcSerials() {
+    this.leadRows = this.leadRows.map((row, idx) => {
+        return { ...row, sNo: idx + 1 };
+    });
+}
+
 
     handleDeleteRow(event) {
         const index = parseInt(event.target.dataset.index, 10);
@@ -296,6 +326,7 @@ export default class LeadCreationTable extends NavigationMixin(LightningElement)
         } else {
             this.leadRows.splice(index, 1);
             this.leadRows = [...this.leadRows];
+            this.recalcSerials();
         }
         console.log('leadRows after delete:', this.leadRows);
     }
@@ -304,25 +335,19 @@ export default class LeadCreationTable extends NavigationMixin(LightningElement)
         console.log('showToast called:', { title, message, variant });
         this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
     }
-
-    @api hasEmptyRows() {
-    return this.leadRows.some((row, index) => {
-        // Only check after at least one row is valid
+@api
+hasEmptyRows() {
+    return this.leadRows.slice(1).some(row => {
         const requiredFields = [
-            'name', 'mobile', 'state', 'street',
-            'city', 'postalCode', 'villageDistrict',
-            'landSizeArea', 'landSizeUOM'
+            'name', 'mobile', 'landSizeArea', 'landSizeUOM'
         ];
 
-        const allRequiredEmpty = requiredFields.every(field => {
+        return requiredFields.every(field => {
             const value = row[field];
             return !value || String(value).trim() === '';
         });
-
-        return allRequiredEmpty; 
     });
 }
-
 
     @api
 hasValidData() {
@@ -333,12 +358,8 @@ hasValidData() {
 
     for (let i = 0; i < this.leadRows.length; i++) {
         const row = this.leadRows[i];
-
-        // Only consider required fields for validation
         const requiredFields = [
-            'name', 'mobile', 'state', 'street',
-            'city', 'postalCode', 'villageDistrict',
-            'landSizeArea', 'landSizeUOM'
+            'name', 'mobile','landSizeArea', 'landSizeUOM'
         ];
 
         const allRequiredEmpty = requiredFields.every(field => {
@@ -347,14 +368,13 @@ hasValidData() {
         });
 
         if (allRequiredEmpty) {
-            // Row is completely empty → ignore
+            
             continue;
         }
 
-        // At least one required field is filled → this row is being used
         hasAtLeastOneFilledRow = true;
 
-        // Check missing required fields
+        
         const missingFields = requiredFields.filter(field => {
             const value = row[field];
             return value === undefined || value === null || String(value).trim() === '';
@@ -370,12 +390,26 @@ hasValidData() {
             return false;
         }
 
-        // Validate mobile number
         if (!/^\d{10}$/.test(row.mobile)) {
             console.error(`Validation failed in row ${i + 1}: invalid mobile`, row.mobile);
             this.showToast('Error', `Row ${i + 1}: Mobile number must be exactly 10 digits.`, 'error');
             return false;
         }
+
+         if (row.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email)) {
+            console.error(`Validation failed in row ${i + 1}: invalid email`, row.email);
+            this.showToast('Error', `Row ${i + 1}: Please enter a valid email address.`, 'error');
+            return false;
+        }
+
+         if (row.postalCode) {
+        const postal = row.postalCode.trim();
+        if (!/^\d{6}$/.test(postal)) {
+            this.showToast('Error', `Row ${i + 1}: Postal code must be exactly 6 digits.`, 'error');
+            return false;
+        }
+    }
+
     }
 
     if (!hasAtLeastOneFilledRow) {
@@ -383,7 +417,7 @@ hasValidData() {
         return false;
     }
 
-    // Check for duplicate mobile numbers
+    //for duplicate mobile nums check
     const mobileCounts = {};
     for (let row of this.leadRows) {
         const mobile = row.mobile?.trim();

@@ -1,12 +1,5 @@
 import { LightningElement, api, wire, track } from 'lwc';
-import { getObjectInfo } from 'lightning/uiObjectInfoApi';
-import { getPicklistValues } from 'lightning/uiObjectInfoApi';
 import FERTILIZER_USAGE_OBJECT from '@salesforce/schema/Fertilizer_Usage__c';
-import CONSUMPTION_UOM_FIELD from '@salesforce/schema/Fertilizer_Usage__c.Consumption_UOM__c';
-import MRP_UOM_FIELD from '@salesforce/schema/Fertilizer_Usage__c.MRP_UOM__c';
-import MARGIN_UOM_FIELD from '@salesforce/schema/Fertilizer_Usage__c.Margin_UOM__c';
-import ANNUAL_TRADED_UOM_FIELD from '@salesforce/schema/Fertilizer_Usage__c.Annual_Traded_UOM__c';
-
 import { createRecord } from 'lightning/uiRecordApi';
 
 const PAGE_SIZE = 10;
@@ -42,57 +35,67 @@ export default class FertilizerTableViewer extends LightningElement {
         'Annual_Traded_UOM__c': 'annualTradedUOM'
     };
 
-    @wire(getPicklistValues, {
-        recordTypeId: '$objectInfo.data.defaultRecordTypeId',
-        fieldApiName: ANNUAL_TRADED_UOM_FIELD
-    })
-    wiredAnnualTradedUOM({ error, data }) {
-        if (data) {
-            console.debug('[wiredAnnualTradedUOM] Received data', data.values);
-            this.annualTradedUomOptions = [
-                { label: '--Select UOM--', value: '' },
-                ...data.values.map(v => ({ label: v.label, value: v.value }))
-            ];
-        } else if (error) {
-            console.error('[wiredAnnualTradedUOM] Error:', error);
-        }
-    }
+    @track annualTradedUomOptions = [
+    { label: '--Select UOM--', value: '' },
+    { label: 'Bag', value: 'Bag' },
+    { label: 'Kg', value: 'Kg' },
+    { label: 'Tonne', value: 'Tonne' }
+];
+
+@track currentStockUOMOptions = [
+    { label: '--Select UOM--', value: '' },
+    { label: 'Bag', value: 'Bag' },
+    { label: 'Kg', value: 'Kg' },
+    { label: 'Tonne', value: 'Tonne' }
+];
+
+
+
+    // @wire(getPicklistValues, {
+    //     recordTypeId: '$objectInfo.data.defaultRecordTypeId',
+    //     fieldApiName: ANNUAL_TRADED_UOM_FIELD
+    // })
+    // wiredAnnualTradedUOM({ error, data }) {
+    //     if (data) {
+    //         console.debug('[wiredAnnualTradedUOM] Received data', data.values);
+    //         this.annualTradedUomOptions = [
+    //             { label: '--Select UOM--', value: '' },
+    //             ...data.values.map(v => ({ label: v.label, value: v.value }))
+    //         ];
+    //     } else if (error) {
+    //         console.error('[wiredAnnualTradedUOM] Error:', error);
+    //     }
+    // }
 
     
     getMappedProperty(fieldApiName) {
         return this.fieldMappings[fieldApiName] || fieldApiName;
     }
 
-    // Get value from usage object with fallback
     getUsageValue(item, field) {
         console.debug('[getUsageValue]', {itemId: item.Id, field, value: item.usage?.[field]});
         return item.usage ? item.usage[field] : null;
     }
 
-    // Get effective value checking caches
     getEffectiveValue(id, field, defaultValue) {
         console.debug('[getEffectiveValue] Checking value for', {id, field, defaultValue});
         
-        // 1. Check current page cache
         if (this.currentPageValues[id]?.[field] !== undefined) {
             console.debug('[getEffectiveValue] Returning currentPage value:', this.currentPageValues[id][field]);
             return this.currentPageValues[id][field];
         }
         
-        // 2. Check draft values
         if (this.draftValues[id]?.[field] !== undefined) {
             console.debug('[getEffectiveValue] Returning draft value:', this.draftValues[id][field]);
             return this.draftValues[id][field];
         }
         
-        // 3. Check original record
         const record = this._records.find(r => r.Id === id);
         if (record?.usage?.[field] !== undefined) {
             console.debug('[getEffectiveValue] Returning original value:', record.usage[field]);
             return record.usage[field];
         }
         
-        // 4. Return default
         console.debug('[getEffectiveValue] Returning default value:', defaultValue);
         return defaultValue;
     }
@@ -165,7 +168,7 @@ export default class FertilizerTableViewer extends LightningElement {
             marginUOM: getValue('Margin_UOM__c'),
             annualVol: getValue('Annual_Traded_Vol_Kg_Quantity__c'),
             currentStock: getValue('Current_Stock__c'),
-            currentStock: getValue('Current_Stock_UOM__c'),
+            currentStockUom: getValue('Current_Stock_UOM__c'),
             feedback: getValue('Feedback__c'),
             annualTradedUOM:getValue('Annual_Traded_UOM__c'), 
             usage: usageData 
@@ -315,78 +318,94 @@ export default class FertilizerTableViewer extends LightningElement {
         console.debug('[loadPageValues] Loaded values:', this.currentPageValues);
     }
 
-    @wire(getObjectInfo, { objectApiName: FERTILIZER_USAGE_OBJECT })
-    objectInfo;
+    // @wire(getObjectInfo, { objectApiName: FERTILIZER_USAGE_OBJECT })
+    // objectInfo;
 
-    @wire(getPicklistValues, {
-    recordTypeId: '$objectInfo.data.defaultRecordTypeId',
-    fieldApiName: CONSUMPTION_UOM_FIELD
-})
+    // @wire(getPicklistValues, {
+    // recordTypeId: '$objectInfo.data.defaultRecordTypeId',
+    // fieldApiName: CONSUMPTION_UOM_FIELD
+    // })
 
-wiredConsumptionUOM({ error, data }) {
-    if (data) {
-        console.debug('[wiredConsumptionUOM] Received data', data.values);
-        let values = data.values.map(v => ({ label: v.label, value: v.value }));
+// wiredConsumptionUOM({ error, data }) {
+//     if (data) {
+//         console.debug('[wiredConsumptionUOM] Received data', data.values);
+//         let values = data.values.map(v => ({ label: v.label, value: v.value }));
 
-        // Only filter if sectionType is defined
-        if (this.sectionType === 'Primary Fertilizer') {
-            values = values.filter(v => ['Kg/acre', 'Kg/ha'].includes(v.value));
-        }
+//         // Only filter if sectionType is defined
+//         if (this.sectionType === 'Primary Fertilizer') {
+//             values = values.filter(v => ['Kg/acre', 'Kg/ha'].includes(v.value));
+//         }
 
-        this.consumptionUOMOptions = [
-            { label: '--Select UOM--', value: '' },
-            ...values
-        ];
+//         this.consumptionUOMOptions = [
+//             { label: '--Select UOM--', value: '' },
+//             ...values
+//         ];
 
-        console.debug('[wiredConsumptionUOM] Final consumptionUOMOptions:', this.consumptionUOMOptions);
-    } else if (error) {
-        console.error('[wiredConsumptionUOM] Error:', error);
-    }
-}
+//         console.debug('[wiredConsumptionUOM] Final consumptionUOMOptions:', this.consumptionUOMOptions);
+//     } else if (error) {
+//         console.error('[wiredConsumptionUOM] Error:', error);
+//     }
+// }
 
 
-    @wire(getPicklistValues, {
-        recordTypeId: '$objectInfo.data.defaultRecordTypeId',
-        fieldApiName: MRP_UOM_FIELD
-    })
-    wiredMRPUOM({ error, data }) {
-        if (data) {
-            console.debug('[wiredMRPUOM] Received data', data.values);
-            let values = data.values.map(v => ({ label: v.label, value: v.value }));
-             if (this.sectionType === 'Primary Fertilizer') {
+    // @wire(getPicklistValues, {
+    //     recordTypeId: '$objectInfo.data.defaultRecordTypeId',
+    //     fieldApiName: MRP_UOM_FIELD
+    // })
+    // wiredMRPUOM({ error, data }) {
+    //     if (data) {
+    //         console.debug('[wiredMRPUOM] Received data', data.values);
+    //         let values = data.values.map(v => ({ label: v.label, value: v.value }));
+    //          if (this.sectionType === 'Primary Fertilizer') {
                
-                values = values.filter(v => ['Rs/Kg', 'Rs/Bag', 'Rs/MT'].includes(v.value));
-            }
+    //             values = values.filter(v => ['Rs/Kg', 'Rs/Bag', 'Rs/MT'].includes(v.value));
+    //         }
 
-            this.mrpUOMOptions = [
-                { label: '--Select UOM--', value: '' },
-                ...values
-            ];
+    //         this.mrpUOMOptions = [
+    //             { label: '--Select UOM--', value: '' },
+    //             ...values
+    //         ];
 
-          //  this.processPicklistValues(data.values);
-        } else if (error) {
-            console.error('[wiredMRPUOM] Error:', error);
-        }
-    }
+    //       //  this.processPicklistValues(data.values);
+    //     } else if (error) {
+    //         console.error('[wiredMRPUOM] Error:', error);
+    //     }
+    // }
 
-    @wire(getPicklistValues, {
-        recordTypeId: '$objectInfo.data.defaultRecordTypeId',
-        fieldApiName: MARGIN_UOM_FIELD
-    })
-    wiredMarginUOM({ error, data }) {
-        if (data) {
-            console.debug('[wiredMarginUOM] Received data', data.values);
-            let values = data.values.map(v => ({ label: v.label, value: v.value }));
-               this.marginUOMOptions = [
-                { label: '--Select UOM--', value: '' },
-                ...values
-            ];
+    @track mrpUOMOptions = [
+    { label: '--Select UOM--', value: '' },
+    { label: 'Rs/Kg', value: 'Rs/Kg' },
+    { label: 'Rs/Bag', value: 'Rs/Bag' },
+    { label: 'Rs/Tonne', value: 'Rs/Tonne' }
+];
 
-           // this.processPicklistValues(data.values);
-        } else if (error) {
-            console.error('[wiredMarginUOM] Error:', error);
-        }
-    }
+
+
+@track marginUOMOptions = [
+    { label: '--Select UOM--', value: '' },
+    { label: 'Rs/Kg', value: 'Rs/Kg' },
+    { label: 'Rs/Bag', value: 'Rs/Bag' },
+    { label: 'Rs/Tonne', value: 'Rs/Tonne' }
+];
+
+    // @wire(getPicklistValues, {
+    //     recordTypeId: '$objectInfo.data.defaultRecordTypeId',
+    //     fieldApiName: MARGIN_UOM_FIELD
+    // })
+    // wiredMarginUOM({ error, data }) {
+    //     if (data) {
+    //         console.debug('[wiredMarginUOM] Received data', data.values);
+    //         let values = data.values.map(v => ({ label: v.label, value: v.value }));
+    //            this.marginUOMOptions = [
+    //             { label: '--Select UOM--', value: '' },
+    //             ...values
+    //         ];
+
+    //        // this.processPicklistValues(data.values);
+    //     } else if (error) {
+    //         console.error('[wiredMarginUOM] Error:', error);
+    //     }
+    // }
 
     processPicklistValues(newValues) {
         if (!Array.isArray(newValues)) {

@@ -5,17 +5,12 @@
             <div class="trial-usage-scroll slds-p-around_medium">
                 <template for:each={trialUsages} for:item="trial">
                     <div key={trial.treatmentId} class="trial-usage-card slds-box slds-m-right_xx-small slds-m-bottom_xx-small">
-                       <!-- <h3 class="slds-text-heading_small slds-m-bottom_small">
-                           <b> {trial.treatmentName} </b>
-                        </h3> -->
+                        <h3 class="slds-text-heading_small slds-m-bottom_small">
+                            <a href={trial.link} target="_blank" class="slds-text-link">
+                                <b>{trial.treatmentName} - ({trial.recordDate})</b>
+                            </a>
+                        </h3>
 
-                    <h3 class="slds-text-heading_small slds-m-bottom_small">
-                        <a href={trial.link} target="_blank" class="slds-text-link">
-                            <b>{trial.treatmentName} -  ({trial.recordDate})</b>
-                        </a>
-                    </h3>
-
-                        
                         <!-- Fertilizer Applications -->
                         <div class="slds-m-bottom_medium">
                             <p class="slds-text-title_caps slds-m-bottom_x-small slds-text-font_weight_bold"><b>Plot Fertilizer Applications</b></p>
@@ -35,13 +30,13 @@
                                     <tbody>
                                         <template for:each={trial.fertilizerApplications} for:item="fert">
                                             <tr key={fert.Id}>
-                                                <td>{fert.Plot_Treatment__r.Name}</td>
-                                                <td>{fert.Fertilizer__r.Name}</td>
-                                                <td>{fert.Fertilizer__r.Type__c}</td>
+                                                <td>{fert.plotName}</td>
+                                                <td>{fert.fertilizerName}</td>
+                                                <td>{fert.fertilizerType}</td>
                                                 <td>{fert.Application_Rate__c}</td>
                                                 <td>{fert.Application_UOM__c}</td>
                                                 <td>{fert.MRP_Quantity__c}</td>
-                                                 <td>{fert.MRP_UOM__c}</td>
+                                                <td>{fert.MRP_UOM__c}</td>
                                             </tr>
                                         </template>
                                     </tbody>
@@ -67,8 +62,8 @@
                                     <tbody>
                                         <template for:each={trial.parameterApplications} for:item="param">
                                             <tr key={param.Id}>
-                                                <td>{param.Plot_Treatment__r.Name}</td>
-                                                <td>{param.Parameter__r.Name}</td>
+                                                <td>{param.plotName}</td>
+                                                <td>{param.parameterName}</td>
                                                 <td>{param.Application_Rate__c}</td>
                                             </tr>
                                         </template>

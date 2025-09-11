@@ -5,8 +5,8 @@
             <div class="container">
                 <div class="title">Soil Health Card</div>
                 <div class="field">
-                    <span class="label">Address:</span>
-                    <span>{address}</span>
+                    <span class="label">Test Cetre Address:</span>
+                    <span>{testCentreAddress}</span>
                 </div>
                 <div class="field">
                     <span class="label">Testing Date:</span>
@@ -21,8 +21,8 @@
             <div class="left-column">
                 <section class="section">
                     <h3><strong>Sample Information</strong></h3>
-                    <p><span class="label">Survey No.:</span> -</p>
-                    <p><span class="label">Plot Address:</span> {address}</p>
+                    <p><span class="label">Survey No.:</span> - {surveyNo}</p>
+                    <p><span class="label">Plot Address:</span> {plotAddress}</p>
                     <p><span class="label">Sampling Date:</span> {testingDate}</p>
                 </section>
 
@@ -35,7 +35,7 @@
 
                 <section class="section">
                     <h3><strong>Selected Crop</strong></h3>
-                    <div class="badge purple">Maize</div>
+                    <div class="badge purple">{cropName}</div>
                 </section>
 
                 <section class="section">
@@ -113,7 +113,7 @@
                         </thead>
                         <tbody>
                             <tr>
-                                <td>Maize</td>
+                                <td>{cropName}</td>
                                 <td><strong>FYM / Compost / Manure</strong><br>(Tonne) - {soilConditionerValue}</td>
                                 <td>
                                     <strong>DAP</strong> - {dap1} Kg<br />

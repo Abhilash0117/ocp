@@ -28,7 +28,7 @@ public with sharing class DistrictLookupService {
         try {
             Http http = new Http();
             HttpRequest req = new HttpRequest();
-            req.setEndpoint('https://api.postalpincode.in/postoffice/' + EncodingUtil.urlEncode(districtName, 'UTF-8'));
+            req.setEndpoint('https://api.geoapify.in/postoffice/' + EncodingUtil.urlEncode(districtName, 'UTF-8'));
             req.setMethod('GET');
             req.setTimeout(60000);
             
@@ -57,7 +57,7 @@ public with sharing class DistrictLookupService {
         @InvocableVariable(required=true label='Farmer Record Id')
         public Id farmerId;
         
-        @InvocableVariable(required=true label='District Name')
+
         public String districtName;
     }
     
@@ -84,7 +84,7 @@ public with sharing class DistrictLookupService {
                 
                 Farmer__c farmer = new Farmer__c(
                     Id = farmerId,
-                    //City__c = dr.city,
+                   // City__c = dr.city,
                     City__c = dr.District,
                     Address__StateCode__s  = dr.state,
                     Address__PostalCode__s  = dr.postalCode 

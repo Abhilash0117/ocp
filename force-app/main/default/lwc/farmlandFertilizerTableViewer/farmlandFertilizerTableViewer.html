@@ -6,7 +6,7 @@
                 <table class="slds-table slds-table_bordered slds-table_cell-buffer responsive-table">
                     <thead>
                         <tr class="slds-text-title_caps">
-                            <th class="sticky-column serial-number">S.No</th>
+                            <!-- <th class="sticky-column serial-number">S.No</th> -->
                             <th class="sticky-column fertilizer-name">Fertilizer Name</th>
                             <th>Consumption (Qty & UOM)</th>
                             <th>MRP (Qty & UOM)</th>
@@ -18,9 +18,9 @@
                     <tbody>
                         <template for:each={paginatedRecords} for:item="item">
                             <tr key={item.Id} class="data-row">
-                                <td class="sticky-column serial-number" data-label="S.No">
+                                <!-- <td class="sticky-column serial-number" data-label="S.No">
                                     {item.serialNumber}
-                                </td>
+                                </td> -->
                                 <td class="sticky-column fertilizer-name" data-label="Fertilizer Name">
                                     {item.Name}
                                 </td>

@@ -83,7 +83,7 @@ export default class FertilizertypeAccordion extends NavigationMixin(LightningEl
         if (data) {
             this.hasError = false;
             this.errorMessage = '';
-            this.processFertilizerData(data);// contains both fertilizer and usage data 
+            this.processFertilizerData(data);
             
         } else if (error) {
             this.hasError = true;
@@ -237,6 +237,8 @@ export default class FertilizertypeAccordion extends NavigationMixin(LightningEl
                     fertId = this.otherFertIdMap['Other(Secondary)'];
                 } else if (row.fertilizerType === 'Bio') {
                     fertId = this.otherFertIdMap['Other(Biofertilizer)'];
+                }else if(row.fertilizerType === 'Other'){
+                    fertId = this.otherFertIdMap['Other'];
                 }
 
                 console.log('Fert Id ==>',fertId);
@@ -280,11 +282,11 @@ export default class FertilizertypeAccordion extends NavigationMixin(LightningEl
             }
         });
 
-        if (!allValid) {
-         this.showToast('Error', 'Please fill all required fields', 'error');
-            this.isLoading = false;
-            return;
-        }
+        // if (!allValid) {
+        //  this.showToast('Error', 'Please fill all required fields', 'error');
+        //     this.isLoading = false;
+        //     return;
+        // }
 
         try {
             await saveFertilizerUsages({

@@ -1,8 +1,12 @@
-.section-divider {
+.section-divider {     
     background-color: #f3f2f2;
+    position: sticky;
+    top: 0;
+    z-index: 1;
 }
 
 .section-label {
+     position: sticky;
     font-weight: bold;
     text-align: left;
     padding: 0rem;
@@ -10,7 +14,6 @@
 
     background-color: #28a745 !important;
     color: #d4edda !important;
-    font-weight: bold;
     
 }
 
@@ -20,32 +23,63 @@ background-color: #28a745 !important;
     font-weight: bold;
 }
 
-/* trialMatrixTable.css */
-
-/* First column (cropName / row.name) */
-table th:first-child,
-table td:first-child {
+th.custom-cell,
+td:first-child {
     position: sticky;
     left: 0;
-    background: white;
-    z-index: 3; /* higher than normal cells */
-    border-right: 1px solid #ccc; /* optional for separation */
+    background-color: #f4f6f9;
+    z-index: 2;
 }
 
-/* Second column (Fertilizers / Parameters) */
-table th:nth-child(2),
-table td:nth-child(2) {
-    position: sticky;
-    left: 120px; /* width of first column, adjust as needed */
-    background: white;
+thead th.custom-cell {
     z-index: 3;
-    border-right: 1px solid #ccc;
 }
 
-/* Optional: keep header row on top while scrolling vertically */
-thead th {
-    position: sticky;
-    top: 0;
-    background: white;
-    z-index: 4;
+
+/* @media only screen and (max-width: 768px) {
+    th.custom-cell,
+    td:first-child {
+        min-width: 80px;  
+        max-width: 120px;
+        font-size: 0.8rem; 
+        padding: 0.25rem 0.5rem;
+        white-space: normal;
+    }
+
+    table.slds-table th,
+    table.slds-table td {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+    }
+
+    
+    .slds-scrollable_x {
+        overflow-x: auto;
+    }
+} */
+
+@media only screen and (max-width: 768px) {
+    th.custom-cell,
+    td:first-child {
+        min-width: 80px;  
+        max-width: 120px;  
+        font-size: 0.8rem; 
+        padding: 0.25rem 0.5rem;
+        white-space: normal; 
+        word-wrap: break-word; 
+        overflow-wrap: break-word;
+    }
+
+    table.slds-table th,
+    table.slds-table td {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+        white-space: normal;   /* allow wrapping in all cells */
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+
+    .slds-scrollable_x {
+        overflow-x: auto;
+    }
 }

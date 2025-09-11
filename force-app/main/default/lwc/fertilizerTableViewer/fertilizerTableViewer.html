@@ -6,49 +6,28 @@
                 <table class="slds-table slds-table_bordered slds-table_cell-buffer responsive-table">
                     <thead>
                         <tr class="slds-text-title_caps">
-                            <th class="sticky-column serial-number">S.No</th>
+                            <!-- <th class="sticky-column serial-number">S.No</th> -->
                             <th class="sticky-column fertilizer-name">Fertilizer Name</th>
-                            <th>Consumption (Qty & UOM)</th>
+                            <!-- <th>Consumption (Qty & UOM)</th> -->
                             <th>MRP (Qty & UOM)</th>
                             <th>Margin (Qty & UOM)</th>
-                            <th>Annual Vol</th>
-                            <th>Annual Traded UOM</th>
-                            <th>Current Stock</th>
-                            <th>Current Stock UOM</th>
+                            <th>Annual Traded (Qty & UOM)</th>
+                            <!-- <th>Annual Traded UOM</th> -->
+                            <th>Current Stock (Qty & UOM)</th>
+                            <!-- <th>Current Stock UOM</th> -->
                             <th>Feedback</th>
                         </tr>
                     </thead>
                     <tbody>
                         <template for:each={paginatedRecords} for:item="item">
                             <tr key={item.Id} class="data-row">
-                                <td class="sticky-column serial-number" data-label="S.No">
+                                <!-- <td class="sticky-column serial-number" data-label="S.No">
                                     {item.serialNumber}
-                                </td>
+                                </td> -->
                                 <td class="sticky-column fertilizer-name" data-label="Fertilizer Name">
                                     {item.Name}
                                 </td>
-                                <td data-label="Consumption">
-                                    <div class="input-group">
-                                    <lightning-input
-                                        type="number"
-                                        value={item.consumptionQty}
-                                        data-id={item.Id}
-                                        data-field="Consumption_Quantity__c"
-                                        formatter="integer"
-                                        onchange={handleQuantityChange}
-                                        class="quantity-input"
-                                        >
-                                    </lightning-input>
-                                    <lightning-select
-                                        value={item.consumptionUOM}
-                                        options={consumptionUOMOptions}
-                                        data-id={item.Id}
-                                        data-field="Consumption_UOM__c"
-                                        onchange={handleUOMChange}
-                                        class="uom-select">
-                                    </lightning-select>
-                                    </div>
-                                </td>
+                                
                     <td data-label="MRP">
                         <div class="input-group">
                             <lightning-input
@@ -64,7 +43,7 @@
                                 value={item.mrpUOM}
                                 options={mrpUOMOptions}
                                 data-id={item.Id}
-                                data-field="MRP_UOM__c"
+                                data-field="mrpUOM"
                                 onchange={handleUOMChange}
                                 class="uom-select" placeholder="--Select UOM--">
                             </lightning-select>
@@ -85,53 +64,62 @@
                         value={item.marginUOM}
                         options={marginUOMOptions}
                         data-id={item.Id}
-                        data-field="Margin_UOM__c"
+                        data-field="marginUOM"
                         onchange={handleUOMChange}
                         class="uom-select" placeholder="--Select UOM--">
                     </lightning-select>
                 </div>
             </td>
-            <td data-label="Annual Vol (Kg)">
-                <lightning-input
-                    type="number"
-                    value={item.annualVol}
-                    data-id={item.Id}
-                    data-field="Annual_Traded_Vol_Kg_Quantity__c"
-                    formatter="integer"
-                    onchange={handleQuantityChange}
-                    class="full-width-input">
-                </lightning-input>
-            </td>
-             <td>
-                <lightning-select value={item.annualTradedUOM} options={annualTradedUomOptions} data-id={item.Id} data-field="Annual_Traded_UOM__c"
-                    onchange={handleUOMChange} class="uom-select" placeholder="--Select UOM--">
-                </lightning-select>
+           
+
+           <td data-label="Annual (Vol & UOM)">
+                <div class="input-group">
+                    <lightning-input
+                        type="number"
+                        value={item.annualVol}
+                        data-id={item.Id}
+                        data-field="Annual_Traded_Vol_Kg_Quantity__c"
+                        formatter="integer"
+                        onchange={handleQuantityChange}
+                        class="quantity-input">
+                    </lightning-input>
+                    <lightning-select
+                        value={item.annualTradedUOM}
+                        options={annualTradedUomOptions}
+                        data-id={item.Id}
+                        data-field="Annual_Traded_UOM__c"
+                        onchange={handleUOMChange}
+                        class="uom-select" placeholder="--Select UOM--">
+                    </lightning-select>
+                </div>
             </td>
 
-            <td data-label="Current Stock">
-                <lightning-input
-                    type="number"
-                    value={item.currentStock}
-                    data-id={item.Id}
-                    data-field="Current_Stock__c"
-                    formatter="currency"
-                    currency-code="USD"
-                    onchange={handleQuantityChange}
-                    class="full-width-input">
-                </lightning-input>
+
+
+          <td data-label="Current Stock (Qty & UOM)">
+                <div class="input-group">
+                    <lightning-input
+                        type="number"
+                        value={item.currentStock}
+                        data-id={item.Id}
+                        data-field="Current_Stock__c"
+                        formatter="currency"
+                        currency-code="integer"
+                        onchange={handleQuantityChange}
+                        class="quantity-input">
+                    </lightning-input>
+                    <lightning-select 
+                        value={item.currentStockUom}
+                        options={currentStockUOMOptions} 
+                        data-id={item.Id}
+                        data-field="currentStockUom"
+                        onchange={handleUOMChange}
+                        class="uom-select"
+                        placeholder="--Select UOM--">
+                    </lightning-select>
+                </div>
             </td>
 
-            <td>
-                <lightning-select 
-                value={item.currentStockUom}
-                options={annualTradedUomOptions} 
-                data-id={item.Id}
-                data-field="currentStockUom"
-                onchange={handleUOMChange}
-                class="uom-select"
-                placeholder="--Select UOM--">
-                </lightning-select>
-            </td>
 
             <td data-label="Feedback">
                 <lightning-input

@@ -10,6 +10,7 @@ import { LightningElement, track, wire, api } from 'lwc';
     import { CloseActionScreenEvent } from 'lightning/actions';
 
     export default class FarmlandfertilizertypeAccordion extends NavigationMixin(LightningElement) {
+        
     @api recordId;
     @api objectApiName;
 
@@ -37,35 +38,58 @@ import { LightningElement, track, wire, api } from 'lwc';
 
     _cropInfoWire;
 
+    // connectedCallback() {
+    // debugger;
+    // this.loadOtherFertilizerIds();
+    // this.isLoading = true;
+    // loadStyle(this, 'c/fertilizerManagementStyles').catch(error => {
+    //     console.error('Error loading styles:', error);
+    // });
+
+
+    // this.isMobile = window.matchMedia('(max-width: 480px)').matches;
+
+
+    // Promise.resolve().then(() => {
+    //     if (this._cropInfoWire) {
+    //         refreshApex(this._cropInfoWire);
+    //     }
+    // });
+
+    // getOtherFertilizerIds()
+    // .then(result => {
+    //     this.otherFertIdMap = result;
+    //     console.log('Fetched Fert IDs:', JSON.stringify(this.otherFertIdMap));
+    // })
+    // .catch(error => {
+    //     console.error('Error fetching Other Fert IDs:', error);
+    // });
+    //     this.initCropInfo();
+
+    // }
+
     connectedCallback() {
-    debugger;
-    this.loadOtherFertilizerIds();
+        debugger
+        console.log(' farmer record id==========>', this.recordId);
     this.isLoading = true;
+
     loadStyle(this, 'c/fertilizerManagementStyles').catch(error => {
         console.error('Error loading styles:', error);
     });
 
-
     this.isMobile = window.matchMedia('(max-width: 480px)').matches;
 
-
-    Promise.resolve().then(() => {
-        if (this._cropInfoWire) {
-            refreshApex(this._cropInfoWire);
-        }
-    });
-
-    getOtherFertilizerIds()
-    .then(result => {
-        this.otherFertIdMap = result;
-        console.log('Fetched Fert IDs:', JSON.stringify(this.otherFertIdMap));
-    })
-    .catch(error => {
-        console.error('Error fetching Other Fert IDs:', error);
-    });
+    setTimeout(() => {
+        if (!this.recordId) {
+            console.warn('recordId is not available yet in connectedCallback');
+            return;
+        }      
+        this.fetchCropInfo();  
+        this.loadOtherFertilizerIds();        
         this.initCropInfo();
+    }, 200); 
+}
 
-    }
     async loadOtherFertilizerIds() {
     try {
         this.otherFertIdMap = await getOtherFertilizerIds();
@@ -77,7 +101,7 @@ import { LightningElement, track, wire, api } from 'lwc';
 
 
     initCropInfo() {
-    getFarmlandCropInfo({ farmlandId: this.recordId })
+    getFarmlandCropInfo({ farmerId: this.recordId })
         .then((data) => {
             this.cropsInRabi = data?.rabiCrop;
             this.cropsInKharif = data?.kharifCrop;
@@ -87,7 +111,7 @@ import { LightningElement, track, wire, api } from 'lwc';
 
             if (!hasRabi && !hasKharif) {
                 this.hasError = true;
-                this.errorMessage = 'No crops selected in Rabi or Kharif season on this farmland.';
+                this.errorMessage = 'No crops selected in Rabi or Kharif season on this farmer.';
                 this.selectedCrop = null;
                 this.selectedSeason = null;
                 this.showSeasonSelection = false;
@@ -146,68 +170,137 @@ import { LightningElement, track, wire, api } from 'lwc';
     }
     }
 
-    @wire(getFarmlandCropInfo, { farmlandId: '$recordId' })
-    wiredCropInfo(result) {
-    debugger;
-    this._cropInfoWire = result;
-    const { data, error } = result;
-    console.log('recordId' + this.recordId);
-    this.isLoading = false;
+    // @wire(getFarmlandCropInfo, { farmerId: '$recordId' })
+    // wiredCropInfo(result) {
+    // debugger;
+    // this._cropInfoWire = result;
+    // const { data, error } = result;
+    // console.log('recordId' + this.recordId);
+    // this.isLoading = false;
 
-    if (data) {
-        this.cropsInRabi = data.rabiCrop;
-        this.cropsInKharif = data.kharifCrop;
+    // if (data) {
+    //     this.cropsInRabi = data.rabiCrop;
+    //     this.cropsInKharif = data.kharifCrop;
 
 
-        const hasRabi = !!(this.cropsInRabi && String(this.cropsInRabi).trim());
-        const hasKharif = !!(this.cropsInKharif && String(this.cropsInKharif).trim());
+    //     const hasRabi = !!(this.cropsInRabi && String(this.cropsInRabi).trim());
+    //     const hasKharif = !!(this.cropsInKharif && String(this.cropsInKharif).trim());
 
-        if (!hasRabi && !hasKharif) {
+    //     if (!hasRabi && !hasKharif) {
+    //         this.hasError = true;
+    //         this.errorMessage = 'No crops selected in Rabi or Kharif season on this farmer.';
+    //         this.selectedCrop = null;
+    //         this.selectedSeason = null;
+    //         this.showSeasonSelection = false;
+    //         this.showToast('Error', this.errorMessage, 'error');
+    //         this.handleCancel();
+    //         return;
+    //     }
+
+    //     if (hasRabi && hasKharif) {
+    //         this.showSeasonSelection = true;
+    //         this.selectedSeason = null;
+    //         this.selectedCrop = null;
+    //     } else if (hasRabi) {
+    //         const rabiCrops = this.cropsInRabi.split(';').map(c => c.trim()).filter(Boolean); 
+    //         if (rabiCrops.length === 1) {
+    //             this.selectedSeason = 'Rabi';
+    //             this.selectedCrop = rabiCrops[0];
+    //             this.selectedSeasonComboboxValue = `Rabi::${rabiCrops[0]}`;
+    //             this.showSeasonSelection = false;
+    //             this.fetchFertilizerData();
+    //         } else {
+    //             this.showSeasonSelection = true;
+    //             this.selectedSeason = null;
+    //             this.selectedCrop = null;
+    //         }
+    //     } else if (hasKharif) {
+    //         const kharifCrops = this.cropsInKharif.split(';').map(c => c.trim()).filter(Boolean); 
+    //         if (kharifCrops.length === 1) {
+    //             this.selectedSeason = 'Kharif';
+    //             this.selectedCrop = kharifCrops[0];
+    //             this.selectedSeasonComboboxValue = `Kharif::${kharifCrops[0]}`;
+    //             this.showSeasonSelection = false;
+    //             this.fetchFertilizerData();
+    //         } else {
+    //             this.showSeasonSelection = true;
+    //             this.selectedSeason = null;
+    //             this.selectedCrop = null;
+    //         }
+    //     }
+    // } else if (error) {
+    //     this.hasError = true;
+    //     this.showToast('Error', 'Error fetching crop info', 'error');
+    // }
+    // }
+
+     async fetchCropInfo() {
+        try {
+            const result = await getFarmlandCropInfo({ farmerId: this.recordId });
+            this._cropInfoWire = result;
+            const { data, error } = result;
+            console.log('recordId' + this.recordId);
+            this.isLoading = false;
+
+            if (data) {
+                this.cropsInRabi = data.rabiCrop;
+                this.cropsInKharif = data.kharifCrop;
+
+                const hasRabi = !!(this.cropsInRabi && String(this.cropsInRabi).trim());
+                const hasKharif = !!(this.cropsInKharif && String(this.cropsInKharif).trim());
+
+                if (!hasRabi && !hasKharif) {
+                    this.hasError = true;
+                    this.errorMessage = 'No crops selected in Rabi or Kharif season on this farmer.';
+                    this.selectedCrop = null;
+                    this.selectedSeason = null;
+                    this.showSeasonSelection = false;
+                    this.showToast('Error', this.errorMessage, 'error');
+                    this.handleCancel();
+                    return;
+                }
+
+                if (hasRabi && hasKharif) {
+                    this.showSeasonSelection = true;
+                    this.selectedSeason = null;
+                    this.selectedCrop = null;
+                } else if (hasRabi) {
+                    const rabiCrops = this.cropsInRabi.split(';').map(c => c.trim()).filter(Boolean); 
+                    if (rabiCrops.length === 1) {
+                        this.selectedSeason = 'Rabi';
+                        this.selectedCrop = rabiCrops[0];
+                        this.selectedSeasonComboboxValue = `Rabi::${rabiCrops[0]}`;
+                        this.showSeasonSelection = false;
+                        this.fetchFertilizerData();
+                    } else {
+                        this.showSeasonSelection = true;
+                        this.selectedSeason = null;
+                        this.selectedCrop = null;
+                    }
+                } else if (hasKharif) {
+                    const kharifCrops = this.cropsInKharif.split(';').map(c => c.trim()).filter(Boolean); 
+                    if (kharifCrops.length === 1) {
+                        this.selectedSeason = 'Kharif';
+                        this.selectedCrop = kharifCrops[0];
+                        this.selectedSeasonComboboxValue = `Kharif::${kharifCrops[0]}`;
+                        this.showSeasonSelection = false;
+                        this.fetchFertilizerData();
+                    } else {
+                        this.showSeasonSelection = true;
+                        this.selectedSeason = null;
+                        this.selectedCrop = null;
+                    }
+                }
+            } else if (error) {
+                this.hasError = true;
+                this.showToast('Error', 'Error fetching crop info', 'error');
+            }
+        } catch (error) {
+            this.isLoading = false;
             this.hasError = true;
-            this.errorMessage = 'No crops selected in Rabi or Kharif season on this farmland.';
-            this.selectedCrop = null;
-            this.selectedSeason = null;
-            this.showSeasonSelection = false;
-            this.showToast('Error', this.errorMessage, 'error');
-            this.handleCancel();
-            return;
+            this.showToast('Error', 'Error fetching crop info', 'error');
+            console.error('Error in fetching crop info: ', error);
         }
-
-        if (hasRabi && hasKharif) {
-            this.showSeasonSelection = true;
-            this.selectedSeason = null;
-            this.selectedCrop = null;
-        } else if (hasRabi) {
-            const rabiCrops = this.cropsInRabi.split(';').map(c => c.trim()).filter(Boolean); 
-            if (rabiCrops.length === 1) {
-                this.selectedSeason = 'Rabi';
-                this.selectedCrop = rabiCrops[0];
-                this.selectedSeasonComboboxValue = `Rabi::${rabiCrops[0]}`;
-                this.showSeasonSelection = false;
-                this.fetchFertilizerData();
-            } else {
-                this.showSeasonSelection = true;
-                this.selectedSeason = null;
-                this.selectedCrop = null;
-            }
-        } else if (hasKharif) {
-            const kharifCrops = this.cropsInKharif.split(';').map(c => c.trim()).filter(Boolean); 
-            if (kharifCrops.length === 1) {
-                this.selectedSeason = 'Kharif';
-                this.selectedCrop = kharifCrops[0];
-                this.selectedSeasonComboboxValue = `Kharif::${kharifCrops[0]}`;
-                this.showSeasonSelection = false;
-                this.fetchFertilizerData();
-            } else {
-                this.showSeasonSelection = true;
-                this.selectedSeason = null;
-                this.selectedCrop = null;
-            }
-        }
-    } else if (error) {
-        this.hasError = true;
-        this.showToast('Error', 'Error fetching crop info', 'error');
-    }
     }
 
     fetchFertilizerData() {
@@ -241,7 +334,7 @@ import { LightningElement, track, wire, api } from 'lwc';
     }
 
     get normalizedObjectApiName() {
-    return this.objectApiName ? this.objectApiName.toLowerCase() : 'Farmlands__c';
+    return this.objectApiName ? this.objectApiName.toLowerCase() : 'Farmer__c';
     }
 
     processFertilizerData(data) {
@@ -379,7 +472,10 @@ import { LightningElement, track, wire, api } from 'lwc';
                     fertId = this.otherFertIdMap['Other(Secondary)'];
                 } else if (row.fertilizerType === 'Bio') {
                     fertId = this.otherFertIdMap['Other(Biofertilizer)'];
+                }else if (row.fertilizerType === 'Other') {
+                    fertId = this.otherFertIdMap['Other'];
                 }
+                
 
                 console.log('Fert Id ==>',fertId);
 

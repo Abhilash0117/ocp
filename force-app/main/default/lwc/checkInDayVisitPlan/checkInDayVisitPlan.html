@@ -1,7 +1,8 @@
 <template>
-    <div class="container slds-p-around_medium slds-grid slds-wrap slds-grid_align-center slds-grid_vertical-align-center">
+    <div
+        class="container slds-p-around_medium slds-grid slds-wrap slds-grid_align-center slds-grid_vertical-align-center">
 
-        <!-- Image -->
+        <!-- Illustration -->
         <div class="slds-size_1-of-1 slds-text-align_center">
             <img src={checkInImage} alt="Check In Illustration" class="checkin-image slds-m-bottom_medium" />
         </div>
@@ -14,22 +15,36 @@
         <!-- Check-In Button -->
         <template if:true={showCheckInButton}>
             <div class="slds-size_1-of-1 slds-text-align_center">
-                <lightning-button 
-                    variant="brand"
-                    label="Check In"
-                    title="Check In"
-                    onclick={handleCheckIn}
-                    class="checkin-btn"
-                    disabled={isButtonDisabled}>
+                <lightning-button variant="brand" label="Check In" title="Check In" onclick={handleCheckIn}
+                    class="checkin-btn" disabled={isButtonDisabled}>
                 </lightning-button>
             </div>
         </template>
 
-        <!-- Already Checked In Message -->
+        <!-- After Check-In -->
         <template if:false={showCheckInButton}>
-            <div class="slds-box slds-theme_success slds-text-heading_small slds-size_1-of-1 slds-text-align_center">
-                You've already checked in today at <strong>{existingCheckInTime}</strong>
+            <div
+                class="slds-box slds-theme_success slds-text-heading_small slds-size_1-of-1 slds-text-align_center slds-m-bottom_medium">
+                You checked in today at <strong>{existingCheckInTime}</strong> has Covered
+                <strong> {totalDistanceCovered} </strong> kms
             </div>
+
+            <!-- Show Check-Out button only if not checked out yet -->
+            <template if:false={hasCheckedOut}>
+                <div class="slds-size_1-of-1 slds-text-align_center">
+                    <lightning-button variant="destructive" label="Check Out" title="Check Out" onclick={handleCheckOut}
+                        class="checkout-btn" disabled={isButtonDisabled}>
+                    </lightning-button>
+                </div>
+            </template>
+
+            <!-- Show checkout confirmation if already checked out -->
+            <template if:true={hasCheckedOut}>
+                <div
+                    class="slds-box slds-theme_warning slds-text-heading_small slds-size_1-of-1 slds-text-align_center">
+                    You checked out today at <strong>{existingCheckOutTime}</strong>
+                </div>
+            </template>
         </template>
 
     </div>

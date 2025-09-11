@@ -376,9 +376,20 @@ processSave(action) {
             this.fetchData();
         })
         .catch(error => {
-            this.isLoaded = true;
-            this.showToast('Error', error?.body?.message || 'Error saving applications.', 'error');
-        });
+    this.isLoaded = true;
+    let msg = 'Error saving applications.';
+
+    if (error && error.body && typeof error.body.message === 'string') {
+        msg = error.body.message;
+    }
+    // fallback for generic errors
+    else if (error && error.message) {
+        msg = error.message;
+    }
+
+    this.showToast('Error', msg, 'error');
+});
+
 }
 
 

@@ -24,10 +24,17 @@ global class EventReminderScheduler {
         if (ev.StartDateTime == null) return;
 
         DateTime scheduledTime = ev.StartDateTime.addMinutes(-75);
+        if (scheduledTime <= DateTime.now()) {System.debug('Cannot schedule reminder - the event start time has already passed or is too soon');return;}
+ 
         String cron = convertToCron(scheduledTime);
         String jobName = 'SetReminder_' + ev.Id + '_' + DateTime.now().getTime();
-
-        System.schedule(jobName, cron, new SetEventReminderJob(eventId));
+		
+         try {
+             System.schedule(jobName, cron, new SetEventReminderJob(eventId));
+         } catch (AsyncException e) {
+             System.debug('Failed to schedule job: ' + e.getMessage());
+         }
+ 
     }
 
     private static String convertToCron(DateTime dt) {

@@ -354,7 +354,7 @@ processPicklistValues(newValues) {
         return;
     }
 
-    const mrpUOMs = new Set(['Rs/Bag', 'Rs/Kg', 'Rs/MT'].map(s => s.trim()));
+    const mrpUOMs = new Set(['Rs/Bag', 'Rs/Kg', 'Rs/Tonne'].map(s => s.trim()));
     const consumptionUOMs = new Set(['Kg/Ha', 'Kg/Acre'].map(s => s.trim()));
 
     const baseOptions = [{ label: '--Select UOM--', value: '' }];
@@ -370,7 +370,7 @@ processPicklistValues(newValues) {
 
     this.mrpUomOptions = [...baseOptions, ...filteredMrpOptions];
 
-
+const optionsSet = new Set();
 
 newValues.forEach(value => {
     if (value && value.value) {
@@ -627,7 +627,7 @@ async handleSubmit() {
                 recordsToCreate.push({
                     apiName: FERTILIZER_USAGE_OBJECT.objectApiName,
                     fields: {
-                        Fertilizer__c: original.Id,
+                        Fertilizer__c: original.fertilizer?.Id,
                         ...draft
                     }
                 });

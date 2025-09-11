@@ -23,7 +23,7 @@ export default class CheckoutForFarmerRetailer extends LightningElement {
                 longitude: position.coords.longitude
             });
 
-            this.showToast('Success', 'Checked out successfully!', 'success');
+            this.showToast('Success', 'Punch-Out successfully!', 'success');
             this.closeQuickAction(true);
             setTimeout(() => {
                 window.location.reload();

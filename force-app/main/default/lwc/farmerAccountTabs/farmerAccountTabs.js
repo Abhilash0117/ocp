@@ -40,23 +40,32 @@ export default class farmerAccountTabs extends NavigationMixin(LightningElement)
         this.dispatchEvent(new CloseActionScreenEvent());
     }
 
-
-
-
 handleSave() {
+    debugger;
     const farmerComp = this.template.querySelector('c-lead-creation-table');
     const dealerComp = this.template.querySelector('c-account-creation-table');
 
     const hasFarmerData = farmerComp?.hasValidData();
     const hasDealerData = dealerComp?.hasValidData();
 
-    const farmerHasEmptyRows = farmerComp?.hasEmptyRows();
-    const dealerHasEmptyRows = dealerComp?.hasEmptyRows();
+    
+
+    // if (!firstFarmerValid && !firstDealerValid) {
+    //     this.dispatchEvent(new ShowToastEvent({
+    //         title: 'Validation Error',
+    //         message: 'Please fill at least the first farmer or retailer row',
+    //         variant: 'error'
+    //     }));
+    //     return;
+    // }
 
     console.log('hasFarmerData ==>', hasFarmerData);
     console.log('hasDealerData ==>', hasDealerData);
 
-    if (farmerHasEmptyRows) {
+    const farmerHasEmptyRows = farmerComp?.hasEmptyRows();
+    const dealerHasEmptyRows = dealerComp?.hasEmptyRows();
+
+     if (farmerHasEmptyRows) {
         this.dispatchEvent(new ShowToastEvent({
             title: 'Validation Error',
             message: 'Remove Empty row from Farmers tab',
@@ -73,10 +82,8 @@ handleSave() {
         }));
         return;
     }
-    
 
-    
-    if (!hasFarmerData && !hasDealerData) {
+     if (!hasFarmerData && !hasDealerData) {
         this.dispatchEvent(new ShowToastEvent({
             title: 'Validation Error',
             message: 'Please fill at least one farmer or retailer without skipping any fields',
@@ -84,21 +91,20 @@ handleSave() {
         }));
         return;
     }
-    if (hasFarmerData === false && hasDealerData) {
-  
-        console.warn('Farmer data invalid, but saving retailers.');
-    }
-    if (hasDealerData === false && hasFarmerData) {
-        
-        console.warn('Retailer data invalid, but saving farmers.'); 
+
+
+    let farmerHasError = false;
+     let dealerHasError = false;
+
+    if (farmerComp) {
+        farmerHasError = !farmerComp.hasValidData();
     }
 
-    
-    // if (hasFarmerData === false || hasDealerData === false) {
-        
-    //     return; 
-    // }
+    if (dealerComp) {
+        dealerHasError = !dealerComp.hasValidData();
+    }
 
+ 
     
     let promises = [];
     if (hasFarmerData) {
@@ -113,26 +119,28 @@ handleSave() {
     }
 
     Promise.all(promises)
-        .then(() => {
-            this.handleCancel(); 
-            this[NavigationMixin.Navigate]({
-                type: 'standard__recordPage',
-                attributes: {
-                    recordId: this.recordId,
-                    objectApiName: 'Visit__c',
-                    actionName: 'view'
-                }
-            });
-        })
-        .catch(error => {
-            console.error('Save error:', error);
-            this.dispatchEvent(new ShowToastEvent({
-                title: 'Error',
-                message: error?.message || 'Failed to save records.',
-                variant: 'error'
-            }));
+    .then(() => {
+        this.handleCancel(); 
+        this[NavigationMixin.Navigate]({
+            type: 'standard__recordPage',
+            attributes: {
+                recordId: this.recordId,
+                objectApiName: 'Visit__c',
+                actionName: 'view'
+            }
         });
+    })
+    .catch(error => {
+        console.error('Save error:', error);
+        this.dispatchEvent(new ShowToastEvent({
+            title: 'Error',
+           message: error?.body?.message || error?.message || ' ',
+            variant: 'error'
+        }));
+    });
 }
+
+
 
 
 }

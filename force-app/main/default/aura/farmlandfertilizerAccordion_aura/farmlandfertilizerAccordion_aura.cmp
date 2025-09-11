@@ -1,12 +1,10 @@
 <aura:component implements="force:lightningQuickActionWithoutHeader,flexipage:availableForRecordHome,force:hasRecordId" controller="FertilizerController" access="global">
-    <aura:attribute name="newTabId" type="String" />
-    <aura:attribute name="isMobile" type="Boolean" default="false" />
-    <aura:attribute name="recordId" type="String" />
-    <aura:attribute name="objectApiName" type="String" />
-    
-    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
-    
-    <aura:html tag="style">
+<aura:attribute name="newTabId" type="String" />
+<aura:attribute name="isMobile" type="Boolean" default="false" />
+<aura:attribute name="recordId" type="String" />
+<aura:attribute name="objectApiName" type="String" />
+<aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+<aura:html tag="style">
         .slds-modal__container{
         max-width: 80rem !important;
         width:70% !important;
@@ -21,12 +19,10 @@
         max-height: 800px !important;
         padding: 0 !important;
         }
-    </aura:html>
-    
-    <aura:if isTrue="{!not(v.isMobile)}">
-        <lightning:workspaceAPI aura:id="workspace" />
-    </aura:if>
-    
-    <!-- ✅ Pass both recordId and objectApiName -->
-    <c:farmlandfertilizertypeAccordion recordId="{!v.recordId}" objectApiName="{!v.objectApiName}" oncancel="{!c.handleCloseModal}"  />
+</aura:html>
+<aura:if isTrue="{!not(v.isMobile)}">
+<lightning:workspaceAPI aura:id="workspace" />
+</aura:if>
+<!-- ✅ Pass both recordId and objectApiName -->
+<c:farmlandfertilizertypeAccordion recordId="{!v.recordId}" objectApiName="{!v.objectApiName}" oncancel="{!c.handleCloseModal}"  />
 </aura:component>

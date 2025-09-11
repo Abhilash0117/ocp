@@ -30,4 +30,10 @@ public class PuchInFarmerAndRetailerHandler {
         List<Visit__c> visits = Database.query(soql);
         return (visits.isEmpty() ? null : visits[0]);
     }
+
+    @AuraEnabled(cacheable=true)
+    public static String getObjectApiNameFromId(Id recordId) {
+        if (recordId == null) return null;
+        return recordId.getSObjectType().getDescribe().getName();
+    }
 }

@@ -2,16 +2,11 @@
 public class MasterDataTestClass_Test {
 	@isTest
     public static Id farmerFarmlandCreation(){
-         Farmer__c farmer = new Farmer__c(Name = 'Test farmer',District__c = 'test village',City__c='Pune',
+        Farmer__c farmer = new Farmer__c(Name = 'Test farmer',District__c = 'Pune',City__c='Pune',Source__c = 'KRISHITANTRA',
                                        Address__Street__s='test street',Address__PostalCode__s='56565',Address__StateCode__s='KA',Address__CountryCode__s='IN');
         insert farmer;
-        Farmlands__c farmland = new Farmlands__c(Farmer__c = farmer.Id,District__c
-        
-        
-        
-        
-        ='Test district',Land_Size_Area_acre_ha__c=8,
-                                Land_Size_UOM__c='Kg/ha',City__c='Pune',Address__Street__s='test street',Address__PostalCode__s='56565',Address__StateCode__s='KA',Address__CountryCode__s='IN');
+        Farmlands__c farmland = new Farmlands__c(Farmer__c = farmer.Id,District__c='Pune',Land_Size_Area_acre_ha__c=8,
+                                Land_Size_UOM__c='Acre',City__c='Pune',Address__Street__s='test street',Address__PostalCode__s='56565',Address__StateCode__s='KA',Address__CountryCode__s='IN');
         insert farmland;
         return farmland.Id;
        
@@ -32,11 +27,11 @@ public class MasterDataTestClass_Test {
 
         Trial_Usage__c trialUsage = new Trial_Usage__c(
             
-            Trial__c = trial.Id,
-            Plot_1_Product_Used__c = 'DAP;TSP',
+            Trial__c = trial.Id
+          /*  Plot_1_Product_Used__c = 'DAP;TSP',
             Plot_2_Product_Used__c = 'DAP;TSP',
             Parameters__c = 'Ca/K Ratio;Mg/K Ratio',
-            Moment_Of_Application__c = 'Flowering'
+            Moment_Of_Application__c = 'Flowering'*/
         );
         insert trialUsage;
         return trialUsage.Id;
@@ -49,6 +44,7 @@ public class MasterDataTestClass_Test {
             Email = 'testuser@example.com',
             EmailEncodingKey = 'UTF-8',
             LastName = 'Test',
+            
             LanguageLocaleKey = 'en_US',
             LocaleSidKey = 'en_US',
             ProfileId = p.Id,

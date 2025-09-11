@@ -41,16 +41,10 @@
     box-shadow: 2px 0 4px rgba(0,0,0,0.1);
 }
 
-.sticky-column.serial-number {
-    left: 0;
-    min-width: 60px;
-    max-width: 60px;
-    text-align: center;
-    z-index: 2;
-}
+
 
 .sticky-column.fertilizer-name {
-    left: 60px;
+    left: 0;
     /* min-width: 180px;
     max-width: 180px; */
     white-space: nowrap;
@@ -200,26 +194,31 @@
 
     /* Sticky columns adjustments */
     .sticky-column {
-        position: static;
-        box-shadow: none;
+        /* position: static; */
+        position: sticky;
+        /* box-shadow: none; */
+        box-shadow: 2px 0 4px rgba(0,0,0,0.1);
+        z-index: 1;
     }
-
+/* 
     .sticky-column.serial-number {
         left: auto;
         min-width: 50px;
         max-width: 50px;
         border-right: 1px solid #e0e0e0;
         
-    }
+    } */
    .sticky-column.fertilizer-name {
-        left: auto;
+        /* left: auto; */
+        left: 0;
         min-width: 120px;
         max-width: 120px;
         border-right: 1px solid #e0e0e0;
+        z-index: 2;
     }
 
     /* Table header and cells */
-    .responsive-table th {
+    /* .responsive-table th {
         padding: 4px 2px;
         font-size: 12px;
         white-space: nowrap;
@@ -227,7 +226,31 @@
         top: 0;
         border: 1px solid #e0e0e0;
 
+    } */
+
+    .responsive-table th {
+        padding: 4px 2px;
+        font-size: 12px;
+        white-space: nowrap;
+        position: sticky; /* Changed from static to sticky */
+        top: 0; /* Ensure it sticks to the top */
+        z-index: 3; /* Maintain proper z-index */
+        border: 1px solid #e0e0e0;
     }
+
+    /* Ensure sticky header for fertilizer name column */
+    .responsive-table th.sticky-column.fertilizer-name {
+        z-index: 4; /* Higher z-index to stay above other headers */
+        left: 0;
+    }
+
+    .responsive-table td.sticky-column.fertilizer-name {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background-color: white;
+    }
+
 
     .responsive-table td {
         padding: 6px 4px;
@@ -235,8 +258,12 @@
         border: 1px solid #e0e0e0;
     }
     /* Remove the sticky column shadow */
-    .sticky-column.fertilizer-name::after {
+    /* .sticky-column.fertilizer-name::after {
         display: none;
+    } */
+
+    .sticky-column.fertilizer-name::after {
+        display: block;
     }
 
     /* Input group adjustments */

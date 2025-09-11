@@ -34,14 +34,68 @@ public with sharing class SoilHealthCardDetailsCompController {
         @AuraEnabled public String createdDate { get; set; }
     }
 
-    private static Decimal safeDecimal(String input) {
+     // Added By Indu
+    private static Boolean evaluateCondition(Decimal value, String condition) {
+        if (String.isBlank(condition)) return false;
+        condition = condition.trim().replace('–', '-').replace('—', '-'); // normalize dash
+
+        // Handle OR conditions like "5.5 - 6.4 or 7.6 - 8.4"
+        List<String> orParts = condition.split('(?i)or');
+        for (String part : orParts) {
+            part = part.trim();
+
+            // Handle ranges: "10 - 30"
+            if (part.indexOf('-') > -1 && !part.startsWith('-')) {
+                List<String> bounds = part.split('-');
+                if (bounds.size() == 2) {
+                    Decimal lower = Decimal.valueOf(bounds[0].trim());
+                    Decimal upper = Decimal.valueOf(bounds[1].trim());
+                    if (value >= lower && value <= upper) {
+                        return true;
+                    }
+                }
+            }
+            // Handle >=
+            else if (part.startsWith('>=')) {
+                Decimal threshold = Decimal.valueOf(part.substring(2).trim());
+                if (value >= threshold) return true;
+            }
+            // Handle <=
+            else if (part.startsWith('<=')) {
+                Decimal threshold = Decimal.valueOf(part.substring(2).trim());
+                if (value <= threshold) return true;
+            }
+            // Handle >
+            else if (part.startsWith('>')) {
+                Decimal threshold = Decimal.valueOf(part.substring(1).trim());
+                if (value > threshold) return true;
+            }
+            // Handle <
+            else if (part.startsWith('<')) {
+                Decimal threshold = Decimal.valueOf(part.substring(1).trim());
+                if (value < threshold) return true;
+            }
+            // Handle exact equality case
+            else {
+                try {
+                    Decimal threshold = Decimal.valueOf(part);
+                    if (value == threshold) return true;
+                } catch (Exception e) {
+                    System.debug('Skipping invalid condition part: ' + part);
+                }
+            }
+        }
+        return false;
+    }
+
+    /*private static Decimal safeDecimal(String input) {
         try {
             return Decimal.valueOf(input.replace('>=', '').replace('<', '').replace('>', '').replace(',', '').trim());
         } catch (Exception e) {
             System.debug('Failed to parse decimal: ' + input);
             return null;
         }
-    }
+    }*/
     
     
 
@@ -54,7 +108,7 @@ public with sharing class SoilHealthCardDetailsCompController {
         return '';
     }
 
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled
     public static CardWrapper getCardDetails(Id recordId) {
         system.debug('recordId-->'+recordId);
         try {
@@ -96,13 +150,16 @@ public with sharing class SoilHealthCardDetailsCompController {
                 'SELECT Id, CreatedDate, Owner.Name, Address__c, Address__Street__s, Address__City__s, Address__StateCode__s, ' +
                 'Address__CountryCode__s, Address__PostalCode__s, ' +
                 'Soil_Sample__r.Sample_Collection_Date_Time__c,  ' +
-                'Soil_Sample__r.Farmland__r.Farmer__r.Name, Soil_Sample__r.Farmland__r.Farmer__r.Mobile_Number__c, ' +
-                'Soil_Sample__r.Farmland__r.Farmer__r.Address__Street__s, Soil_Sample__r.Farmland__r.Farmer__r.Address__City__s, ' +
-                'Soil_Sample__r.Farmland__r.Farmer__r.Address__StateCode__s, Soil_Sample__r.Farmland__r.Farmer__r.Address__CountryCode__s, ' +
-                'Soil_Sample__r.Farmland__r.Farmer__r.Address__PostalCode__s, Soil_Sample__r.Land_Size_Area_acre_ha__c, Soil_Sample__r.Soil_Type__c, ' +
+                'Soil_Sample__r.Farmer__r.Name, Soil_Sample__r.Farmer__r.Mobile_Number__c, ' +
+                'Soil_Sample__r.Farmer__r.Address__Street__s, Soil_Sample__r.Farmer__r.Address__City__s, ' +
+                'Soil_Sample__r.Farmer__r.Address__StateCode__s, Soil_Sample__r.Farmer__r.Address__CountryCode__s, ' +
+                'Soil_Sample__r.Farmer__r.Address__PostalCode__s, Soil_Sample__r.Land_Size_Area_acre_ha__c, Soil_Sample__r.Soil_Type__c,Soil_Sample__r.Crop__c,Soil_Sample__r.Farmer__r.Survey_No__c, ' +
                 'DAP__c, MOP_1__c, Urea_1__c, ' +  
                 'SSP__c, MOP_2__c, Urea_2__c, ' +  
-                'TSP__c, MOP_3__c, Urea_3__c ';  
+                'TSP__c, MOP_3__c, Urea_3__c, Soil_Sample__r.Test_Centre_Address__c, ' +
+                'Soil_Sample__r.Farmer__r.Plot_Address__Street__s, Soil_Sample__r.Farmer__r.Plot_Address__City__s, ' +
+                'Soil_Sample__r.Farmer__r.Plot_Address__StateCode__s, Soil_Sample__r.Farmer__r.Plot_Address__CountryCode__s, ' +
+                'Soil_Sample__r.Farmer__r.Plot_Address__PostalCode__s ' ;
 
 
             for (String f : validFieldNames) {
@@ -121,7 +178,7 @@ public with sharing class SoilHealthCardDetailsCompController {
                 Boolean hasAnyCondition = false;
                 Object rawVal = validFieldNames.contains(fieldApi) ? record.get(fieldApi) : null;
 
-                if (rawVal != null) {
+                /*if (rawVal != null) {
                     try {
                         value = (Decimal) rawVal;
                     } catch (Exception e) {
@@ -171,6 +228,30 @@ public with sharing class SoilHealthCardDetailsCompController {
                             matchedRange = cond.Orange_Low__c;
                         }
                     }
+                }*/
+
+                // Added By Indu
+                if (rawVal != null) {
+                    try {
+                        value = (Decimal) rawVal;
+                    } catch (Exception e) {
+                        System.debug('Invalid decimal for ' + fieldApi);
+                        continue;
+                    }
+
+                    if (evaluateCondition(value, cond.Red_Low_Deficient__c)) {
+                        level = 'red';
+                        matchedRange = cond.Red_Low_Deficient__c;
+                    } else if (evaluateCondition(value, cond.Yellow_Medium_Moderate__c)) {
+                        level = 'yellow';
+                        matchedRange = cond.Yellow_Medium_Moderate__c;
+                    } else if (evaluateCondition(value, cond.Green_High_Sufficient__c)) {
+                        level = 'green';
+                        matchedRange = cond.Green_High_Sufficient__c;
+                    } else if (evaluateCondition(value, cond.Orange_Low__c)) {
+                        level = 'orange';
+                        matchedRange = cond.Orange_Low__c;
+                    }
                 }
 
                 FieldConditionResult res = new FieldConditionResult();
@@ -192,7 +273,8 @@ public with sharing class SoilHealthCardDetailsCompController {
             wrapper.createdDate = record.CreatedDate.format('dd-MMM-yyyy, hh:mm a');
             return wrapper;
         } catch (Exception e) {
-            throw new AuraHandledException('Error in getCardDetails: ' + e.getMessage());
+            system.debug('Error in getCardDetails: ' + e.getMessage() + '  ' + e.getLineNumber());
+            return null;
         }
     }
     

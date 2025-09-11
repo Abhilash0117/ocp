@@ -44,7 +44,7 @@ public with sharing class FilteredCropFetcher {
             if (String.isNotBlank(record.District__c)) {
                 List<String> districts = new List<String>();
                 for (String d : record.District__c.split(',')) {
-                    districts.add(d.trim());
+                   districts.add(d.trim());
                 }
                 stateDistrictMap.put(record.MasterLabel, districts);
             }

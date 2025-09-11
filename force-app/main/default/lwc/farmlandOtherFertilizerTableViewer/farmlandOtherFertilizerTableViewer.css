@@ -1,53 +1,66 @@
-.fixed-input {
-    width: 100%;
-    max-width: 400px;
-    box-sizing: border-box;
-} 
-
-.custom-bordered-table th,
-.custom-bordered-table td {
-    border: 1px solid #d8dde6; 
-}
-
 .custom-bordered-table {
     border-collapse: collapse;
     border-radius: 12px;
-    overflow: hidden;
+    min-width: 1000px;
 }
 
-.quantity-input {
-    margin-right: 0.5rem; 
+.custom-bordered-table th,
+.custom-bordered-table td {
+    border: 1px solid #d8dde6;
+    padding: 8px;
+    vertical-align: middle;
 }
 
-/* .uom-select {
-    width: 100% !important; 
-    max-width: 100% !important;
-    box-sizing: border-box;
-     height: 36px;
-} */
- .uom-select {
-    min-width: 80px;
-    flex: 1;
-}
-.full-width-input {
-    width: 100%;
-    min-width: 120px;
-    display: block;  
+.sticky-column.fertilizer-type {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background-color: #ffffff;
+    min-width: 200px;
+    max-width: 200px;
 }
 
-.quantity-input {
-    min-width: 70px;
-    flex: 1;
-}
-.sticky-column.fertilizer-name::after {
+.sticky-column.fertilizer-type::after {
     content: '';
     position: absolute;
     top: 0;
     right: 0;
     height: 100%;
     width: 1px;
+    background-color: #d8dde6;
+}
+
+.sticky-column.fertilizer-name {
+    position: sticky;
+    left: 200px;
+    z-index: 1;
+    background-color: #ffffff;
+    min-width: 200px;
+    max-width: 200px;
+}
+
+.sticky-column.fertilizer-name::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    /* height: 100%; */
+    width: 1px;
     background-color: #e0e0e0;
 }
+
+.input-box-size,
+input[type="number"],
+input[type="text"],
+lightning-select,
+.lightning-combobox {
+    width: 140px;
+    max-width: 140px;
+    min-width: 140px;
+    box-sizing: border-box;
+    display: inline-block;
+}
+
 .input-group {
     display: flex;
     gap: 8px;
@@ -55,16 +68,106 @@
     min-width: 280px;
 }
 
+.input-group lightning-input,
+.input-group lightning-select {
+    width: 140px !important;
+    min-width: 140px;
+    max-width: 140px;
+}
 
 .centered-cell {
     display: flex;
-    align-items: center;    
-    justify-content: center;  
+    align-items: center;
+    justify-content: center;
     width: 100%;
 }
 
-
-.slds-scrollable_x {
+.slds-scrollable_x,
+.scroll-wrapper {
     overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    display: block;
+    width: 100%;
     white-space: nowrap;
+}
+
+.slds-combobox,
+.slds-listbox {
+    position: relative !important;
+    overflow: visible !important;
+    z-index: 9999 !important;
+}
+
+.full-width-input {
+    width: 100%;
+    min-width: 140px;
+    display: block;
+}
+
+.slds-m-top_medium {
+    margin-top: 1rem;
+}
+
+.slds-m-left_small {
+    margin-left: 0.5rem;
+}
+
+
+@media only screen and (max-width: 768px) {
+    /* Reduce width of fertilizer type column on mobile */
+    .sticky-column.fertilizer-type {
+        min-width: 120px !important;
+        max-width: 120px !important;
+        width: 120px !important;
+    }
+    
+    /* Adjust table and container for mobile */
+    .scroll-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    /* Make inputs more compact on mobile */
+    .input-box-size,
+    input[type="number"],
+    input[type="text"],
+    lightning-select,
+    .lightning-combobox {
+        width: 100px !important;
+        max-width: 100px !important;
+        min-width: 100px !important;
+    }
+    
+    /* Adjust input groups for mobile */
+    .input-group {
+        min-width: 200px;
+    }
+    
+    .input-group lightning-input,
+    .input-group lightning-select {
+        width: 100px !important;
+        min-width: 100px !important;
+        max-width: 100px !important;
+    }
+    
+    /* Reduce padding in table cells on mobile */
+    .custom-bordered-table th,
+    .custom-bordered-table td {
+        padding: 6px 4px;
+    }
+    
+    /* Make buttons stack on mobile */
+    .slds-text-align_right {
+        text-align: center !important;
+    }
+    
+    .slds-m-left_small {
+        margin-left: 0;
+        margin-top: 0.5rem;
+    }
+
+    .newClass {
+        padding-bottom: 10px !important;
+    }
 }

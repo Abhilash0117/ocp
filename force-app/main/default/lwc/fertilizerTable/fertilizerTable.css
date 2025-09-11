@@ -29,7 +29,7 @@
     border-collapse: separate;
     border-spacing: 0;
     table-layout: auto;
-    min-width: 800px; /* Minimum width to ensure all columns are visible */
+    min-width: 800px;
 }
 
 /* Sticky columns styling */
@@ -41,16 +41,16 @@
     box-shadow: 2px 0 4px rgba(0,0,0,0.1);
 }
 
-.sticky-column.serial-number {
+/* .sticky-column.serial-number {
     left: 0;
     min-width: 60px;
     max-width: 60px;
     text-align: center;
     z-index: 2;
-}
+} */
 
 .sticky-column.fertilizer-name {
-    left: 60px;
+    left: 0;
     /* min-width: 180px;
     max-width: 180px; */
     white-space: nowrap;
@@ -83,7 +83,7 @@
     border-right: 1px solid #e0e0e0;
     border-bottom: 1px solid #e0e0e0;
     background-color: #ffffff;
-    //min-width: 120px;
+    /* min-width: 120px; */
 }
 
 .responsive-table tr:hover td {
@@ -184,12 +184,11 @@
 /* ==================== */
 /* Mobile Responsiveness */
 /* ==================== */
+/* ==================== */
+/* Mobile Responsiveness */
+/* ==================== */
 @media (max-width: 767px) {
-   /* .eco-friendly-container {
-        padding: 0;
-        overflow-x: hidden;
-    }*/
-     .input-group {
+    .input-group {
         align-items: center;
         height: 20px;
     }
@@ -211,8 +210,8 @@
     }
 
     .table-scroll-container {
-        border: none;
-        border-radius: 0;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
         max-width: 100vw;
         margin: 0 -0.5rem;
         -webkit-overflow-scrolling: touch;
@@ -223,16 +222,25 @@
         font-size: 14px;
     }
 
-    /* Sticky columns adjustments */
-    .sticky-column,
-    .sticky-column.serial-number,
-    .sticky-column.fertilizer-name{
+    /* Sticky columns adjustments - Only remove sticky from serial-number */
+    .sticky-column.serial-number {
         position: static;
-        min-width: auto;
-        max-width: none;
-        box-shadow: none;;
-        z-index: auto;
-        
+        box-shadow: none;
+        left: auto;
+        min-width: 50px;
+        max-width: 50px;
+        border-right: 1px solid #e0e0e0;
+    }
+    
+    /* Keep fertilizer name sticky on mobile */
+    .sticky-column.fertilizer-name {
+        position: sticky;
+        left: 0;
+        min-width: 120px;
+        max-width: 120px;
+        z-index: 2;
+        border-right: 1px solid #e0e0e0;
+        box-shadow: 2px 0 4px rgba(0,0,0,0.1);
     }
 
     /* Table header and cells */
@@ -240,12 +248,20 @@
         padding: 4px 2px;
         font-size: 12px;
         white-space: nowrap;
-        position: static;
+        position: sticky;
+        top: 0;
+        z-index: 3;
     }
 
     .responsive-table td {
         padding: 6px 4px;
         font-size: 12px;
+        border: 1px solid #e0e0e0;
+    }
+    
+    /* Keep the sticky column shadow for fertilizer name */
+    .sticky-column.fertilizer-name::after {
+        display: block;
     }
 
     /* Input group adjustments */
@@ -264,7 +280,8 @@
         min-width: 0;
         width: auto;
     }
-     .quantity-input {
+    
+    .quantity-input {
         min-width: 60px;
     }
 
@@ -272,6 +289,7 @@
         width: 100%;
         min-width: 60px;
     }
+    
     .uom-select {
         min-width: 70px;
     }

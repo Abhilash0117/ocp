@@ -8,8 +8,8 @@
 
     <aura:html tag="style">
         .slds-modal__container{
-        max-width: 80rem !important;
-        width:70% !important;
+        max-width: 80rem ;
+        width:90%;
         height ; auto;
         padding: 0 !important;
         }
@@ -22,6 +22,7 @@
         .modal-body{
         height : 500px !important;
         max-height: 800px !important;
+         overflow-x: auto; 
         }
     </aura:html>
 

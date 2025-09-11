@@ -1,9 +1,4 @@
 import { LightningElement, api, track, wire } from 'lwc';
-import { getObjectInfo } from 'lightning/uiObjectInfoApi';
-import { getPicklistValues } from 'lightning/uiObjectInfoApi';
-import FERTILIZER_USAGE_OBJECT from '@salesforce/schema/Fertilizer_Usage__c';
-import STOCK_UOM_FIELD from '@salesforce/schema/Fertilizer_Usage__c.Current_Stock_UOM__c';
-import ANNUAL_TRADED_UOM_FIELD from '@salesforce/schema/Fertilizer_Usage__c.Annual_Traded_UOM__c';
 
 const PAGE_SIZE = 10;
 
@@ -40,10 +35,7 @@ export default class FertilizerTable extends LightningElement {
         'annualTradedUOM': 'Annual_Traded_UOM__c',
         'feedback': 'Feedback__c'
     };
-
-
     
-    // === UOM Getters based on sectionType ===
     get consumptionUomOptions() {
         if (this.sectionType === 'Secondary/Micronutrients') {
             return [
@@ -85,8 +77,8 @@ export default class FertilizerTable extends LightningElement {
         if (this.sectionType === 'Secondary/Micronutrients') {
             return [
                 { label: '--Select UOM--', value: '' },
-                { label: 'Rs/Bag', value: 'Rs/Bag' },
                 { label: 'Rs/Kg', value: 'Rs/Kg' },
+                { label: 'Rs/Bag', value: 'Rs/Bag' }, 
                 { label: 'Rs/Tonne', value: 'Rs/Tonne' }
             ];
         } else if (this.sectionType === 'Nano Fertilizer') {
@@ -111,10 +103,10 @@ export default class FertilizerTable extends LightningElement {
         } else if (this.sectionType === 'Nano Fertilizer') {
             return [
                 { label: '--Select UOM--', value: '' },
-                { label: 'Rs/Kg', value: 'Rs/Kg' },
-                { label: 'Rs/Bag', value: 'Rs/Bag' },
-                { label: 'Rs/Tonne', value: 'Rs/Tonne' },
-                { label: 'Rs/Litre', value: 'Rs/Litre' }
+                { label: 'Rs/Litre', value: 'Rs/Litre' },
+                { label: 'Rs/ml', value: 'Rs/ml' },
+                { label: 'Rs/Bottle', value: 'Rs/Bottle' }
+                
             ];
     
         }
@@ -200,17 +192,17 @@ export default class FertilizerTable extends LightningElement {
             return {
                 ...item,
                 serialNumber: index + 1,
-                consumptionQuantity: usageData.Consumption_Quantity__c,
+                consumptionQuantity: usageData.Consumption_Quantity__c||'',
                 consumptionUOM: usageData.Consumption_UOM__c || '',
-                mrpQuantity: usageData.MRP_Quantity__c,
+                mrpQuantity: usageData.MRP_Quantity__c||'',
                 mrpUOM: usageData.MRP_UOM__c || '',
-                currentStock: usageData.Current_Stock__c,
+                currentStock: usageData.Current_Stock__c||'',
                 currentStockUOM: usageData.Current_Stock_UOM__c || '',
-                dealerMargin: usageData.Dealer_Margin_Quantity__c,
+                dealerMargin: usageData.Dealer_Margin_Quantity__c||'',
                 marginUOM: usageData.Margin_UOM__c || '',
-                annualTradedVol: usageData.Annual_Traded_Vol_Kg_Quantity__c,
+                annualTradedVol: usageData.Annual_Traded_Vol_Kg_Quantity__c||'',
                 annualTradedUOM: usageData.Annual_Traded_UOM__c || '',
-                feedback: usageData.Feedback__c,
+                feedback: usageData.Feedback__c||'',
                 stockUomOptions: []
             };
         });
@@ -237,9 +229,6 @@ export default class FertilizerTable extends LightningElement {
             if (row.Type__c === 'Secondary/Micronutrients') {
                 options = this.allStockUomOptions.filter(o => o.value === '' || ['Kg/ha', 'Kg/acre'].includes(o.value));
             }
-            //  else if (row.Type__c === 'Nano Fertilizer') {
-            //     options = this.allStockUomOptions.filter(o => o.value === '' || ['ml/ha', 'ml/acre'].includes(o.value));
-            // }
              else {
                 options = this.allStockUomOptions;
             }
@@ -305,6 +294,7 @@ export default class FertilizerTable extends LightningElement {
     }
 
     handleInputChange(event) {
+        debugger
         try {
             const target = event?.target;
             if (!target) return;
@@ -313,6 +303,7 @@ export default class FertilizerTable extends LightningElement {
             const value = target?.value;
             if (id && field) {
                 this.updateDraftValues(id, field, value);
+                console.log('values identification ====>',JSON.stringify());
             }
         } catch (error) {
             console.error('Input change error:', error);
@@ -397,15 +388,28 @@ export default class FertilizerTable extends LightningElement {
                 const draft = this.draftValues[id];
                 return Object.keys(draft).some(k => k !== 'Id' && draft[k] !== null && draft[k] !== '');
             })
-            .map(id => {
-                const record = { Id: id };
-                Object.keys(this.draftValues[id]).forEach(field => {
-                    if (this.fieldMappings[field]) {
-                        record[this.fieldMappings[field]] = this.draftValues[id][field];
-                    }
-                });
-                return record;
+             .map(id => {
+            const row = this._rows.find(r => r.Id === id);
+            const record = { 
+                Id: row?.Id || null, 
+                 Fertilizer__c: row?.fertilizer?.Id 
+            };
+            Object.keys(this.draftValues[id]).forEach(field => {
+                if (this.fieldMappings[field]) {
+                    record[this.fieldMappings[field]] = this.draftValues[id][field];
+                }
             });
+            return record;
+        });
+            //.map(id => {
+            //     const record = { Id: id };
+            //     Object.keys(this.draftValues[id]).forEach(field => {
+            //         if (this.fieldMappings[field]) {
+            //             record[this.fieldMappings[field]] = this.draftValues[id][field];
+            //         }
+            //     });
+            //     return record;
+            // });
     }
 
     @api

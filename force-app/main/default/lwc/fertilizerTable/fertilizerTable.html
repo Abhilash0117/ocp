@@ -3,16 +3,15 @@
         <!-- ✅ Scrollable wrapper -->
         <div class="table-scroll-container">
             <div class="table-wrapper">
-                <table class="slds-table slds-table_bordered slds-table_cell-buffer responsive-table">
+                <table class="slds-table slds-table_bordered aslds-table_cell-buffer responsive-table">
                     <thead>
                         <tr class="slds-text-title_caps">
-                            <th class="sticky-column serial-number">S.No</th>
+                            <!-- <th class="sticky-column serial-number">S.No</th> -->
                             <th class="sticky-column fertilizer-name">Fertilizer Name</th>
-                            <th>Consumption (Qty & UOM)</th>
+                            <!-- <th>Consumption (Qty & UOM)</th> -->
                             <th>MRP (Qty & UOM)</th>
-                             <th>Dealer Margin (Qty & UOM)</th>
-                             <th>Annual Traded Vol</th>
-                            <th>Annual Traded UOM</th>
+                             <th>Margin (Qty & UOM)</th>
+                             <th>Annual Traded (Qty & UOM)</th>
                             <th>Current Stock (Qty & UOM)</th>    
                             <th>Feedback</th>
                         </tr>
@@ -20,10 +19,10 @@
                     <tbody>
                         <template for:each={pagedRows} for:item="row">
                             <tr key={row.Id} class="data-row">
-                                <td class="sticky-column serial-number">{row.serialNumber}</td>
+                                <!-- <td class="sticky-column serial-number">{row.serialNumber}</td> -->
                                 <td class="sticky-column fertilizer-name">{row.Name}</td>
                                 
-                                <td data-label="Consumption">
+                                <!-- <td data-label="Consumption">
                                     <div class="input-group">
                                         <lightning-input type="number" value={row.consumptionQuantity} data-id={row.Id}
                                             data-field="consumptionQuantity" onchange={handleInputChange}
@@ -32,7 +31,7 @@
                                             data-id={row.Id} data-field="consumptionUOM" onchange={handleComboboxChange}
                                             class="uom-select"></lightning-select>
                                     </div>
-                                </td>
+                                </td> -->
                                 
                                 <td data-label="MRP">
                                     <div class="input-group">
@@ -57,7 +56,7 @@
                                     </div>
                                 </td>
 
-                                 <td>
+                                 <!-- <td>
                                     <lightning-input type="number" value={row.annualTradedVol} data-id={row.Id}
                                         data-field="annualTradedVol" onchange={handleInputChange}></lightning-input>
                                 </td>
@@ -66,6 +65,18 @@
                                 <lightning-select value={row.annualTradedUOM} options={annualTradedUomOptions} data-id={row.Id} data-field="Annual_Traded_UOM__c"
                                     onchange={handleComboboxChange} class="uom-select" placeholder="--Select UOM--">
                                 </lightning-select>
+                                </td> -->
+                                <td data-label="Annual (Vol & UOM)">
+                                    <div class="input-group">
+                                        <lightning-input type="number" value={row.annualTradedVol} data-id={row.Id}
+                                            data-field="annualTradedVol" onchange={handleInputChange} class="quantity-input">
+                                        </lightning-input>
+
+                                        <lightning-select value={row.annualTradedUOM} options={annualTradedUomOptions} data-id={row.Id}
+                                            data-field="Annual_Traded_UOM__c" onchange={handleComboboxChange} class="uom-select"
+                                            placeholder="--Select UOM--">
+                                        </lightning-select>
+                                    </div>
                                 </td>
 
 

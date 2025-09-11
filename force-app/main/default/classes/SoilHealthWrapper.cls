@@ -1,5 +1,9 @@
+/**
+* Author: Indu C R
+*/
+
 public class SoilHealthWrapper {
-	public String source; // Farmer and SHC
+	public String source; // Farmer, Soil Sample, Soil Health Card
     public TestDetails testDetails;
     public Farmer farmer;
     public Plot plot;
@@ -10,8 +14,9 @@ public class SoilHealthWrapper {
         public String id;
         public String externalId;
         public String qrCode;
-        public Datetime sampledAt;
-        public Datetime completedAt;
+        public String sampledAt;
+        public String completedAt;
+        public String crop;
         public Results results;
         public Recommendations recommendations;
         public String recommendationSource;
@@ -91,6 +96,7 @@ public class SoilHealthWrapper {
         public String plotReferenceCode;
         public String address;
         public Integer area;
+        public String areaUnit;
         public String soilType;
         public String surveyNo;
         public Location location;
@@ -104,6 +110,7 @@ public class SoilHealthWrapper {
     // Soil Sample
     public class TestCentre {
         public String id;
+        public String code;
         public String name;
         public String address;
     }

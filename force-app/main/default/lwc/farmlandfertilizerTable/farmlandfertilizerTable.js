@@ -131,8 +131,9 @@ get consumptionUomOptions() {
     if (this.sectionType === 'Secondary/Micronutrients') {
         return [
             { label: '--Select UOM--', value: '' },
-            { label: 'Kg/acre', value: 'Kg/acre' },
-            { label: 'Kg/ha', value: 'Kg/ha' }
+            { label: 'Kg/Ha', value: 'Kg/Ha' },
+            { label: 'Kg/Acre', value: 'Kg/Acre' }
+           
         ];
     } else if (this.sectionType === 'Nano Fertilizer') {
         return [

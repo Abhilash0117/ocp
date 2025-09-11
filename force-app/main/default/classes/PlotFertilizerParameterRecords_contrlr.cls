@@ -96,7 +96,7 @@ public without sharing class PlotFertilizerParameterRecords_contrlr {
 
         insert applications;
         
-       // upsert applications;
+       
     }
  
     @AuraEnabled
@@ -106,7 +106,7 @@ public without sharing class PlotFertilizerParameterRecords_contrlr {
         }
  
         Trial__c trial = [
-        SELECT Id, Name 
+        SELECT Id, Name,Status_of_Demo_Trial__c
         FROM Trial__c 
         WHERE Id = :trialId 
         LIMIT 1
@@ -134,6 +134,12 @@ public without sharing class PlotFertilizerParameterRecords_contrlr {
                 Record_Date__c = recordDate
             );
             insert tu;
+
+            if (trial.Status_of_Demo_Trial__c == 'Proposal') {
+            trial.Status_of_Demo_Trial__c = 'Ongoing';
+            update trial;
+        }
+
             return tu.Id;
         } catch (Exception e) {
             throw new AuraHandledException('Failed to create Trial Usage record: ' + e.getMessage());

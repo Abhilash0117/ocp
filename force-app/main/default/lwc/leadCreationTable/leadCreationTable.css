@@ -3,11 +3,21 @@
    overflow: visible;
 }
 
-   
+  .table-input,
+.table-combobox {
+    width: 130px; 
+    max-width: 150px;
+} 
 
 .red-text-button::part(button) {
   color: red;
 }
+
+.combobox-wrapper {
+  position: relative;
+  z-index: 2000; 
+}
+
 
 .large-rounded-button::part(button) {
   font-size: 1rem;

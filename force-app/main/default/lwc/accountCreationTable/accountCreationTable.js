@@ -10,9 +10,6 @@ import { getObjectInfo,getPicklistValues  } from 'lightning/uiObjectInfoApi';
 export default class AccountCreationTable extends LightningElement {
 
     @api visitId;
-    @track accountRows = [
-        { key: 0, name: '', phone: '', district: '', landholding: '', market: '', retailers: '' }
-    ];
 
     @track landholdingOptions = [
         { label: '0-1.00 ha : Marginal Farmers', value: '0-1.00 ha : Marginal Farmers' },
@@ -23,6 +20,7 @@ export default class AccountCreationTable extends LightningElement {
     @track accountRows = [
     {
         key: 0,
+        sNo: 1,
         name: '',
         phone: '',
         district: '',
@@ -98,12 +96,36 @@ wiredDistrictPicklist({ data, error }) {
     }
 }
 
-    
     addAccountRow() {
+        debugger
+
+        const lastRowIndex = this.accountRows.length - 1;
+        const lastRow = this.accountRows[lastRowIndex];
+
+        const requiredFields = [
+        'name', 'phone', 'landholding',
+        'market', 'retailers'
+       
+    ];
+
+    const emptyFields = requiredFields.filter(f => !lastRow[f] || String(lastRow[f]).trim() === '');
+
+     if (emptyFields.length > 0) {
+        this.showToast(
+            'Info',
+            `Please fill all the fields in row ${lastRowIndex + 1} before adding a new row.`,
+            'info'
+        );
+        return;
+    }
+
+
+    const newSerialNum = this.accountRows.length + 1; 
     this.accountRows = [
         ...this.accountRows,
         {
             key: this.rowIndex++,
+             sNo: newSerialNum,
             name: '',
             phone: '',
             district: '',
@@ -136,26 +158,14 @@ wiredDistrictPicklist({ data, error }) {
 
 
     async saveAccounts(resolve, reject) {
+        debugger
 
         if (!this.hasValidData()) {
         reject?.(new Error('Please fill all the fields in the retailer.'));
         return;
 }
         try {
-            debugger;
-            const hasEmptyFields = this.accountRows.some(row =>
-                !row.name?.trim() ||
-                !row.phone?.trim() ||
-                !row.district?.trim() ||
-                !row.landholding?.trim() ||
-                !row.market?.trim() ||
-                !row.retailers?.toString().trim()||
-                !row.billingStreet?.trim() ||
-                !row.city?.trim() ||
-                !row.postalCode?.trim() ||
-                !row.state?.trim()
-                );
-
+            debugger
            
             const invalidPhones = this.accountRows.filter(row => !/^\d{10}$/.test(row.phone));
             if (invalidPhones.length > 0) {
@@ -174,6 +184,15 @@ wiredDistrictPicklist({ data, error }) {
                 return;
             }
 
+            const invalidPostalCodes = this.accountRows.filter(row => {
+                const postal = row.postalCode?.trim();
+                return postal && !/^\d{6}$/.test(postal);
+            });
+            if (invalidPostalCodes.length > 0) {
+                this.showToast('Error', 'Postal Code must be exactly 6 digits.', 'error');
+                return; 
+            }
+
             const accountsToSave = this.accountRows.map(row => ({ ...row }));
             console.log('accountsToSave', JSON.stringify(accountsToSave));
             console.log('visitId ==>', this.visitId);
@@ -184,7 +203,12 @@ wiredDistrictPicklist({ data, error }) {
             this.resetRows();
             resolve?.();
         } catch (error) {
-            this.showToast('Error creating accounts', error.body?.message || error.message, 'error');
+          //  this.showToast('Error creating accounts', error.body?.message || error.message, 'error');
+           this.showToast(
+            'Error',
+            error.body?.message || error.message,
+            'error'
+            );
             reject?.(error);
         }
     }
@@ -196,26 +220,29 @@ wiredDistrictPicklist({ data, error }) {
     handleDeleteRow(event) {
         const index = parseInt(event.target.dataset.index, 10);
         if (index === 0) {
-            this.accountRows[0] = { key: 0, name: '', phone: '', district: '', landholding: '', market: '', retailers: '' };
+            this.accountRows[0] = { key: 0, sNo: 1, name: '', phone: '', landholding: '', market: '', retailers: '' };
         } else {
             this.accountRows.splice(index, 1);
             this.accountRows = [...this.accountRows];
+            this.recalcSerials();
         }
     }
 
     resetRows() {
         this.accountRows = [
-            { key: 0, name: '', phone: '', district: '', landholding: '', market: '', retailers: '' }
+            { key: 0, name: '', phone: '', landholding: '', market: '', retailers: '' }
         ];
         this.rowIndex = 1;
     }
 
-    @api hasEmptyRows() {
-    return this.accountRows.some((row, index) => {
+
+    @api
+hasEmptyRows() {
+    return this.accountRows.slice(1).some(row => {
         const requiredFields = [
-            'name', 'phone', 'district', 'landholding',
-            'market', 'retailers', 'billingStreet',
-            'city', 'postalCode', 'state'
+            'name', 'phone', 'landholding',
+            'market', 'retailers'
+           
         ];
 
         const allRequiredEmpty = requiredFields.every(field => {
@@ -227,6 +254,14 @@ wiredDistrictPicklist({ data, error }) {
     });
 }
 
+
+recalcSerials() {
+    this.accountRows = this.accountRows.map((row, idx) => {
+        return { ...row, sNo: idx + 1 };
+    });
+}
+
+
     
 
 @api
@@ -237,15 +272,14 @@ hasValidData() {
 
     for (let row of this.accountRows) {
         const {
-            name, phone, district, landholding,
-            market, retailers, billingStreet, city, postalCode, state
+            name, phone,  landholding,
+            market, retailers
         } = row;
 
         
         if (
-            name?.trim() || phone?.trim() || district?.trim() ||
-            landholding?.trim() || market?.trim() || retailers?.toString().trim() ||
-            billingStreet?.trim() || city?.trim() || postalCode?.trim() || state?.trim()
+            name?.trim() || phone?.trim() || landholding?.trim() || market?.trim() || retailers?.toString().trim() 
+           
         ) {
             isAnyFieldFilled = true;
 
@@ -253,15 +287,11 @@ hasValidData() {
             const isRowValid =
                 name?.trim() &&
                 /^\d{10}$/.test(phone) &&
-                district?.trim() &&
                 landholding?.trim() &&
                 market?.trim() &&
                 retailers !== '' && retailers !== null &&
-                !isNaN(retailers) && parseFloat(retailers) >= 0 &&
-                billingStreet?.trim() &&
-                city?.trim() &&
-                postalCode?.trim() &&
-                state?.trim();
+                !isNaN(retailers) && parseFloat(retailers) >= 0 
+               
 
             if (!isRowValid) {
                 this.showToast('Error', 'Please fill all the fields in the retailer.', 'error');
@@ -293,6 +323,12 @@ hasValidData() {
     return true;
 }
 
+@api
+hasAnyData() {
+    return this.accountRows.some(row => {
+        return row.name?.trim() || row.phone?.trim() || row.landholding?.trim() || row.market?.trim() || row.retailers?.toString().trim();
+    });
+}
 
 
 

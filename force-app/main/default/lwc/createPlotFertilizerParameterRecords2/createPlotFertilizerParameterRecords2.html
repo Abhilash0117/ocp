@@ -1,6 +1,6 @@
 <template>
     <lightning-card>
-        <!-- Responsive Header Section -->
+        
         <div slot="title" class="slds-grid slds-wrap slds-grid_vertical-align-center">
             <!-- Heading -->
             <div class="slds-col slds-size_1-of-1">
@@ -9,16 +9,27 @@
                 </div>
             </div>
 
-            <div style="margin-left: 35rem; margin-top: -2rem">
-                <lightning-input
-                    type="date"
-                    label="Record Date"
-                    value={recordDate}
-                    onchange={handleRecordDateChange}
-                    class="slds-size_small">
-                </lightning-input>
+            <div style="margin-left: 5rem;">
+                <lightning-input type="date"  label="Record Date" value={recordDate}
+                 onchange={handleRecordDateChange}  class="slds-size_small">
+                </lightning-inputtype>
+                 </lightning-input>          
+          
             </div>
         </div>
+
+         <!-- <div slot="title" class="slds-grid slds-wrap slds-grid_vertical-align-center">
+        <div class="slds-text-heading_medium">
+            <b>Farmland Type Plot/Treatments</b>
+        </div>
+        <div style="margin-left: 10rem">
+            <lightning-input type="date" label="Record Date" value={recordDate}
+                onchange={handleRecordDateChange} class="slds-size_small">
+            </lightning-input>
+        </div>
+        </div>  -->
+
+        
 
         <template if:true={isLoaded}>
             <div class="mobile-scroll-container">

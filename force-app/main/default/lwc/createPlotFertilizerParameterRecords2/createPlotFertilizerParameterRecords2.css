@@ -1,6 +1,7 @@
 .mobile-scroll-container {
     padding: 1.5rem;
     max-width: 100%;
+    overflow: visible !important;
 }
 
 .table-scroll-wrapper {
@@ -33,7 +34,60 @@
     white-space: nowrap;
 }
 
+.table-scroll-wrapper table th:first-child,
+.table-scroll-wrapper table td:first-child,
+.slds-scrollable_x table th:first-child,
+.slds-scrollable_x table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 3; 
+    background: #fff;
+    min-width: 50px;   
+    max-width: 50px;
+    width: 50px;
+    text-align: center;
+}
+.table-scroll-wrapper table th:nth-child(2),
+.table-scroll-wrapper table td:nth-child(2),
+.slds-scrollable_x table th:nth-child(2),
+.slds-scrollable_x table td:nth-child(2) {
+    position: sticky;
+    left: 50px;
+    z-index: 2;
+    background: #fff;
+    min-width: 300px; 
+    max-width: 300px;
+    width: 300px;
+    box-sizing: border-box;
+}
+
 @media only screen and (max-width: 768px) {
+
+    .table-scroll-wrapper table th,
+.table-scroll-wrapper table td,
+.slds-scrollable_x table th,
+.slds-scrollable_x table td {
+    position: relative;
+    z-index: 1;
+}
+
+.table-scroll-wrapper table th:nth-child(2),
+.table-scroll-wrapper table td:nth-child(2),
+.slds-scrollable_x table th:nth-child(2),
+.slds-scrollable_x table td:nth-child(2) {
+    min-width: 120px; 
+    max-width: 120px;
+    width: 120px;
+    white-space: normal !important;
+    word-wrap: break-word;         
+    overflow-wrap: break-word;
+}
+
+lightning-combobox {
+    z-index: 5;
+    position: relative;
+}
+
     lightning-input {
         width: 100%;
         margin-top: 0.5rem;

@@ -7,7 +7,7 @@
     border-bottom: 1px solid #e0e0e0;
     color: white;
     text-align: center;
-    //padding: 0.5rem 0;
+    /* padding: 0.5rem 0; */
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     -webkit-box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
@@ -18,7 +18,7 @@
 
 
 .content {
-    //margin-bottom: 80px;
+    /* margin-bottom: 80px; */
     -webkit-overflow-scrolling: touch;
     overflow-y: scroll;
     max-height: calc(100vh - 120px);
@@ -44,7 +44,7 @@
     bottom: 0;
     z-index: 1000;
     background: white;
-    //padding: 1rem;
+    /* padding: 1rem; */
     border-top: 1px solid #dddbda;
     box-shadow: 0 -2px 4px rgba(0,0,0,0.1);
     -webkit-box-shadow: 0 -2px 4px rgba(0,0,0,0.1);
@@ -72,7 +72,7 @@
 }
 .page-wrapper {
     position: relative;
-    min-height: 300px; /* Ensure enough space for spinner */
+    min-height: 300px; 
 }
 
 .slds-align_absolute-center {

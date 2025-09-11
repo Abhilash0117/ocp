@@ -55,7 +55,7 @@
                                                 <lightning-combobox value={fert.appUOM}
                                                     data-plot-id={fert.plotId} data-fert-id={fert.Id} data-field="appUOM"
                                                     options={applicationUOMOptions} onchange={handleFertilizerChange}
-                                                    disabled={fert.selected}>
+                                                    disabled={fert.selected} class="uom-select">
                                                 </lightning-combobox>
                                             </td>
                                             <td>
@@ -68,7 +68,8 @@
                                                 <lightning-combobox value={fert.mrpUOM}
                                                     data-plot-id={fert.plotId} data-fert-id={fert.Id} data-field="mrpUOM"
                                                     options={mrpUOMOptions} onchange={handleFertilizerChange}
-                                                    disabled={fert.selected}>
+                                                    disabled={fert.selected} 
+                                                    class="uom-select">
                                                 </lightning-combobox>
                                             </td>
                                         </tr>
@@ -79,7 +80,7 @@
 
                         <h3 class="slds-text-heading_small slds-m-top_medium slds-m-bottom_small"><b>Parameter Applications</b></h3>
                         <div class="slds-scrollable_x">
-                            <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                            <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered">
                                 <thead class="table-head-green">
                                     <tr>
                                         <th></th>

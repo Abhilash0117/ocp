@@ -29,3 +29,9 @@
     color: red;
     font-weight: bold;
 }
+
+.table-input,
+.table-combobox {
+    width: 130px;
+    max-width: 150px;
+}
